@@ -104,8 +104,9 @@ export default function App({ url }: { url?: string }) {
         <Route path="blog" element={<BlogIndex />} />
         <Route path="blog/categoria/:category" element={<BlogIndex />} />
         <Route path="blog/:slug" element={<BlogPostView />} />
-        {/* Unificação de autoridade SEO: recibo-de-pagamento redireciona para recibo-simples */}
+        {/* Unificação de autoridade SEO: recibo-de-pagamento e recibo-adiantamento-salarial */}
         <Route path="recibo-de-pagamento" element={<Navigate to="/recibo-simples" replace />} />
+        <Route path="recibo-adiantamento-salarial" element={<Navigate to="/recibo-de-adiantamento-salarial" replace />} />
         <Route path=":slug" element={<SlugPageResolver />} />
       </Route>
     </Routes>

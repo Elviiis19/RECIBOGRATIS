@@ -20,6 +20,8 @@ export function Layout() {
   const [openMobileCategory, setOpenMobileCategory] = useState<string | null>('Básicos');
   const currentYear = new Date().getFullYear().toString();
   const isHomePage = location.pathname === '/';
+  const isReceiptPage = location.pathname.startsWith('/recibo') || receiptModels.some(m => '/' + m.slug === location.pathname);
+  const showAdsKeeper = !isHomePage && !isReceiptPage;
 
   // Listen for local storage document updates
   useEffect(() => {
@@ -296,8 +298,8 @@ export function Layout() {
         </div>
       </header>
  
-      {/* Banners Laterais (Skyscrapers) no Desktop - Exclusivo para páginas internas, exceto home */}
-      {!isHomePage && (
+      {/* Banners Laterais (Skyscrapers) no Desktop - Exclusivo para páginas internas, exceto home e páginas de recibos */}
+      {showAdsKeeper && (
         <>
           <LateralAdsKeeper key={`lateral-left-${location.pathname}`} side="left" widgetId="2089546" refreshKey={location.pathname} />
           <LateralAdsKeeper key={`lateral-right-${location.pathname}`} side="right" widgetId="2090666" refreshKey={location.pathname} />
@@ -307,15 +309,15 @@ export function Layout() {
       <main 
         id="main-content" 
         className={`flex-grow pb-20 lg:pb-0 focus:outline-none transition-all ${
-          !isHomePage ? 'xl:px-20 2xl:px-32' : ''
+          showAdsKeeper ? 'xl:px-20 2xl:px-32' : ''
         }`} 
         tabIndex={-1}
       >
         <Outlet />
       </main>
 
-      {/* Banner Mobile no Rodapé do Conteúdo - Exclusivo para celular em todas as páginas internas (exceto home) */}
-      {!isHomePage && (
+      {/* Banner Mobile no Rodapé do Conteúdo - Exclusivo para celular em páginas internas (exceto home e páginas de recibos) */}
+      {showAdsKeeper && (
         <div className="block xl:hidden w-full max-w-lg mx-auto px-4 pb-4 print:hidden">
           <AdsKeeper key={`mobile-bottom-${location.pathname}`} target="mobile" mobileWidgetId="2089552" className="my-2" refreshKey={location.pathname} />
         </div>

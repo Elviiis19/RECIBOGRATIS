@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
 interface SEOProps {
@@ -33,6 +34,16 @@ export function SEO({ title, description, keywords, schema, url, image }: SEOPro
   
   const fullTitle = title;
   const ogImage = image || "https://recibogratis.com.br/og-image.webp";
+
+  useEffect(() => {
+    document.title = fullTitle;
+    const titles = document.querySelectorAll('head > title');
+    if (titles.length > 1) {
+      for (let i = 1; i < titles.length; i++) {
+        titles[i].remove();
+      }
+    }
+  }, [fullTitle]);
 
   return (
     <>

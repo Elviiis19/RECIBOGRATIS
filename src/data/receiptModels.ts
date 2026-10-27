@@ -92,11 +92,11 @@ export const receiptModels = [
     title: "Recibo Simples",
     shortDescription:
       "Gere seu recibo simples e de pagamento em segundos em PDF ou baixe o modelo editável em Word (.docx). 100% grátis, sem cadastro e sem marca d'água!",
-    seoTitle: "Recibo Simples e Recibo de Pagamento Online — Modelo Grátis",
+    seoTitle: "Recibo Simples e de Pagamento Online — Sem Marca d'Água (PDF e Word)",
     seoDescription:
-      "Gere seu recibo simples e recibo de pagamento online em segundos. Baixe em PDF ou Word (.docx). 100% grátis, sem cadastro, sem marca d'água e válido em todo o Brasil.",
+      "Gere seu recibo simples e de pagamento online grátis. Baixe na hora em PDF e Word sem marca d'água e sem cadastro. Válido em todo o Brasil (Arts. 319 e 320 do Código Civil).",
     keywords:
-      "recibo simples, recibo de pagamento, recibo simples online, recibo de pagamento online, modelo de recibo, modelo de recibo simples, modelo de recibo de pagamento, recibo simples word, recibo simples docx, recibo de pagamento simples para imprimir, recibo simples pdf, recibo simples sem cadastro, recibo simples 2026, como fazer recibo simples, comprovante de pagamento, recibo de pagamento gratis",
+      "recibo simples, recibo de pagamento, recibo simples online, recibo de pagamento online, modelo de recibo simples, recibo simples sem marca dagua, recibo simples pdf, recibo simples word, recibo simples docx, recibo de pagamento simples para imprimir, recibo simples sem cadastro",
     defaultReferenteA:
       "Pagamento referente a [descreva o motivo do pagamento]",
     icon: "FileText",
@@ -225,7 +225,7 @@ export const receiptModels = [
       "Comprovante de pagamento de locação residencial ou comercial.",
     seoTitle: "Recibo de Aluguel Residencial e Comercial - Gerador em PDF",
     seoDescription:
-      "Gere recibo de aluguel online para imóveis residenciais ou comerciais. Comprovante seguro para proprietários e inquilinos. Grátis em PDF.",
+      "Modelo de recibo de aluguel residencial e comercial 100% grátis. Preencha em 1 minuto, gere PDF ou Word com Pix e imprima sem cadastro.",
     keywords:
       "recibo de aluguel, recibo locação, recibo inquilino, gerar recibo de aluguel, modelo recibo aluguel comercial residencial, comprovante de aluguel",
     defaultReferenteA:
@@ -509,7 +509,7 @@ export const receiptModels = [
     shortDescription: "Para serviços de construção civil, reformas e obras.",
     seoTitle: "Recibo de Pedreiro e Construção Civil - Gerador Online PDF",
     seoDescription:
-      "Gere recibo de pagamento para pedreiros e profissionais de obra. Comprovante de reforma online, grátis e pronto para imprimir em PDF.",
+      "Recibo de pedreiro e serviços de alvenaria. Emita comprovante de diária ou empreitada em PDF e Word com opção de chave Pix. Rápido e sem cadastro.",
     keywords:
       "recibo de pedreiro, recibo de obra, recibo de reforma, comprovante de pagamento pedreiro, recibo construcao civil",
     defaultReferenteA:
@@ -549,7 +549,7 @@ export const receiptModels = [
     shortDescription: "Para instalações e manutenções elétricas.",
     seoTitle: "Recibo de Eletricista e Instalação Elétrica - Gerador PDF",
     seoDescription:
-      "Gere recibo de prestação de serviços elétricos. Ideal para eletricistas autônomos. PDF grátis para imprimir e enviar ao cliente.",
+      "Recibo de eletricista e instalações elétricas em PDF e Word. Comprovante profissional grátis com chave Pix, pronto para imprimir.",
     keywords:
       "recibo de eletricista, recibo instalacao eletrica, comprovante eletricista, recibo manutencao eletrica",
     defaultReferenteA:
@@ -610,7 +610,7 @@ export const receiptModels = [
     shortDescription: "Para oficinas mecânicas, funilaria e auto elétricas.",
     seoTitle: "Recibo de Mecânico e Oficina Automotiva - Gerador PDF",
     seoDescription:
-      "Gere recibo de serviços mecânicos, funilaria e pintura automotiva. Comprovante online grátis em PDF para oficinas e mecânicos autônomos.",
+      "Recibo de oficina mecânica e auto peças pronto. Gere comprovante de mão de obra e peças em PDF/Word sem pagar nada e sem cadastro.",
     keywords:
       "recibo de mecanico, recibo de oficina, recibo conserto de carro, comprovante oficina mecanica, recibo funilaria",
     defaultReferenteA:

@@ -28,8 +28,8 @@ const routes = [
   ...ferramentasRoutes,
   {
     path: '/',
-    title: 'Recibo Grátis | Recibo Online, Simples e de Pagamento',
-    description: 'Gere recibo online grátis na hora. Emita recibo simples, de pagamento, prestação de serviços e aluguel em PDF e Word sem cadastro e com opção de QR Code Pix.',
+    title: "Recibo Online Grátis — Gerador de Recibos em PDF e Word (Sem Marca d'Água)",
+    description: "Gere recibo online grátis na hora. Emita recibos em PDF e Word sem cadastro, sem marca d'água e com opção de QR Code Pix. Rápido, seguro e legal.",
   },
   {
     path: '/gerador-qr-code-pix',
@@ -170,7 +170,7 @@ async function prerender() {
       let originalHeadMatches = html.match(/<head>([\s\S]*?)<\/head>/);
       let originalHeadContent = originalHeadMatches ? originalHeadMatches[1] : '';
       
-      originalHeadContent = originalHeadContent.replace(/<title[^>]*>.*?<\/title>/ig, '');
+      originalHeadContent = originalHeadContent.replace(/<title[^>]*>[\s\S]*?<\/title>/ig, '');
       originalHeadContent = originalHeadContent.replace(/<meta[^>]*name="description"[^>]*>/ig, '');
       originalHeadContent = originalHeadContent.replace(/<meta[^>]*name="keywords"[^>]*>/ig, '');
       originalHeadContent = originalHeadContent.replace(/<meta[^>]*property="og:[^"]+"[^>]*>/ig, '');
@@ -216,12 +216,11 @@ async function prerender() {
       
       let hoistedTags = '';
 
-      // Extract Title
-      const titleMatch = cleanAppHtml.match(/<title[^>]*>.*?<\/title>/i);
-      if (titleMatch) {
-         hoistedTags += titleMatch[0] + '\n';
-         cleanAppHtml = cleanAppHtml.replace(/<title[^>]*>.*?<\/title>/i, '');
-      }
+      // Extract Title - ensure single hoisted tag and wipe from body
+      const titleMatch = cleanAppHtml.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+      const pageTitle = titleMatch ? titleMatch[1].trim() : (route.title || 'Recibo Grátis | Recibo Online, Simples e de Pagamento');
+      hoistedTags += `<title>${pageTitle}</title>\n`;
+      cleanAppHtml = cleanAppHtml.replace(/<title[^>]*>[\s\S]*?<\/title>/ig, '');
 
       // Extract all Meta
       const metaRegex = /<meta[^>]+>/ig;
@@ -290,6 +289,27 @@ async function prerender() {
 </html>`;
     fs.writeFileSync(path.join(redirectDir, 'index.html'), redirectHtml, 'utf-8');
     console.log('Generated 301 redirect for /recibo-de-pagamento -> /recibo-simples');
+
+    // Criar redirecionamento 301 para recibo-adiantamento-salarial -> recibo-de-adiantamento-salarial
+    const redirectAdiantamentoDir = path.join(distDir, 'recibo-adiantamento-salarial');
+    if (!fs.existsSync(redirectAdiantamentoDir)) {
+      fs.mkdirSync(redirectAdiantamentoDir, { recursive: true });
+    }
+    const redirectAdiantamentoHtml = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="refresh" content="0; url=/recibo-de-adiantamento-salarial">
+  <link rel="canonical" href="https://recibogratis.com.br/recibo-de-adiantamento-salarial" />
+  <title>Recibo de Adiantamento Salarial | Recibo Grátis</title>
+  <script>window.location.replace("/recibo-de-adiantamento-salarial");</script>
+</head>
+<body>
+  <p>Redirecionando para <a href="/recibo-de-adiantamento-salarial">Recibo de Adiantamento Salarial</a>...</p>
+</body>
+</html>`;
+    fs.writeFileSync(path.join(redirectAdiantamentoDir, 'index.html'), redirectAdiantamentoHtml, 'utf-8');
+    console.log('Generated 301 redirect for /recibo-adiantamento-salarial -> /recibo-de-adiantamento-salarial');
 
     // Ensure ads.txt is present in dist directory
     const publicAdsPath = path.resolve(__dirname, '../public/ads.txt');

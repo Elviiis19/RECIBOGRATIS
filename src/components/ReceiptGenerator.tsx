@@ -23,7 +23,6 @@ import { saveDocument, getDocumentToPrefill } from "../utils/documentHistory";
 import { SignatureModal } from "./SignatureModal";
 
 import { AdSense } from "./AdSense";
-import { AdsKeeper } from "./AdsKeeper";
 
 interface ReceiptData {
   numero: string;
@@ -86,11 +85,13 @@ interface ReceiptGeneratorProps {
   key?: string;
   title: string;
   defaultReferenteA?: string;
+  singlePageMode?: boolean;
 }
 
 export function ReceiptGenerator({
   title,
   defaultReferenteA = "",
+  singlePageMode = false,
 }: ReceiptGeneratorProps) {
   const [currentStep, setCurrentStep] = useState(0);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
@@ -512,6 +513,33 @@ export function ReceiptGenerator({
     if (currentStep > 0) {
       setCurrentStep((prev) => prev - 1);
     }
+  };
+
+  const validateSinglePage = () => {
+    const newErrors: Record<string, string> = {};
+    if (!data.valor || data.valor === "0,00") {
+      newErrors.valor = "Informe o valor do recibo";
+    }
+    if (!data.pagadorNome?.trim()) {
+      newErrors.pagadorNome = "Informe o nome de quem pagou";
+    }
+    if (!data.recebedorNome?.trim()) {
+      newErrors.recebedorNome = "Informe o nome de quem recebeu";
+    }
+    if (!data.referenteA?.trim()) {
+      newErrors.referenteA = "Informe o motivo do pagamento";
+    }
+    if (!data.cidade?.trim()) {
+      newErrors.cidade = "Informe a cidade";
+    }
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length > 0) {
+      const firstErrorKey = Object.keys(newErrors)[0];
+      const el = document.getElementById(`${firstErrorKey}-single`);
+      if (el) el.focus();
+      return false;
+    }
+    return true;
   };
 
   const generatePDFBlob = async () => {
@@ -1220,9 +1248,334 @@ export function ReceiptGenerator({
   return (
     <>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start mt-8">
-        {/* Form Section - Wizard */}
+        {/* Form Section - Wizard or Single Page */}
         <div className="flex flex-col gap-6">
           <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100">
+          {singlePageMode ? (
+            <div className="space-y-5">
+              {/* Header */}
+              <div className="mb-4 pb-4 border-b border-gray-100 flex items-center justify-between">
+                <div>
+                  <h2 className="text-xl sm:text-2xl font-black text-gray-900 flex items-center gap-2">
+                    <FileText className="text-emerald-700 w-6 h-6" />
+                    Preenchimento Rápido
+                  </h2>
+                  <p className="text-gray-500 text-xs sm:text-sm mt-0.5">
+                    Digite os dados e gere o PDF na hora (sem etapas)
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1 px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-full">
+                  <Sparkles className="w-3.5 h-3.5" /> 100% Grátis
+                </span>
+              </div>
+
+              {/* Linha 1: Valor e Forma de Pagamento */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="valor-single" className="block text-sm font-bold text-gray-900 mb-1">
+                    Valor do Recibo (R$) <span className="text-red-500">*</span>
+                  </label>
+                  <CurrencyInput
+                    id="valor-single"
+                    name="valor"
+                    placeholder="R$ 0,00"
+                    decimalsLimit={2}
+                    decimalSeparator=","
+                    groupSeparator="."
+                    prefix="R$ "
+                    className={cn(
+                      "w-full px-4 py-3 text-lg font-bold text-emerald-950 border rounded-xl focus:ring-2 outline-none transition-all bg-emerald-50/40",
+                      errors.valor ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-500 focus:border-emerald-500"
+                    )}
+                    onValueChange={(val) => {
+                      setData((prev) => ({ ...prev, valor: val || "" }));
+                      if (errors.valor) setErrors((prev) => ({ ...prev, valor: undefined }));
+                    }}
+                    value={data.valor}
+                  />
+                  {data.valor && data.valor !== "0,00" && (
+                    <p className="text-xs text-emerald-800 font-medium mt-1 truncate">
+                      Extenso: {getValorExtenso(data.valor)}
+                    </p>
+                  )}
+                  {errors.valor && <p className="text-red-500 text-xs mt-1">{errors.valor}</p>}
+                </div>
+
+                <div>
+                  <label htmlFor="formaPagamento-single" className="block text-sm font-bold text-gray-900 mb-1">
+                    Forma de Pagamento
+                  </label>
+                  <select
+                    id="formaPagamento-single"
+                    name="formaPagamento"
+                    value={data.formaPagamento}
+                    onChange={(e) => {
+                      handleChange(e);
+                      setData((prev) => ({ ...prev, pagamentoDetalhes: "" }));
+                    }}
+                    className="w-full px-4 py-3 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all bg-white"
+                  >
+                    <option value="Dinheiro">Dinheiro</option>
+                    <option value="PIX">PIX</option>
+                    <option value="Transferência">Transferência / Depósito</option>
+                    <option value="Cartão de Crédito">Cartão de Crédito</option>
+                    <option value="Cartão de Débito">Cartão de Débito</option>
+                    <option value="Cheque">Cheque</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Bloco Pix se selecionado */}
+              {data.formaPagamento === "PIX" && (
+                <div className="p-3.5 bg-emerald-50/80 border border-emerald-200 rounded-xl space-y-3">
+                  <div className="flex items-center gap-2 text-emerald-900 font-bold text-xs">
+                    <QrCode className="w-4 h-4 text-emerald-700" />
+                    <span>Cobrança via QR Code Pix no Recibo (Opcional)</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <input
+                        type="text"
+                        name="chavePix"
+                        value={data.chavePix}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setData((prev) => ({ ...prev, chavePix: val, pagamentoDetalhes: val }));
+                        }}
+                        placeholder="Chave Pix (CPF, celular, e-mail...)"
+                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 bg-white"
+                      />
+                    </div>
+                    <div>
+                      <input
+                        type="text"
+                        name="pixTransacaoId"
+                        value={data.pixTransacaoId || ""}
+                        onChange={handleChange}
+                        placeholder="ID / Autenticação (opcional)"
+                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 bg-white"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Linha Pagador */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="pagadorNome-single" className="block text-sm font-bold text-gray-900 mb-1">
+                    Quem pagou? (Pagador) <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="pagadorNome-single"
+                    type="text"
+                    name="pagadorNome"
+                    value={data.pagadorNome}
+                    onChange={handleChange}
+                    placeholder="Nome completo ou empresa"
+                    className={cn(
+                      "w-full px-4 py-2.5 text-base border rounded-xl focus:ring-2 outline-none transition-all",
+                      errors.pagadorNome ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-500 focus:border-emerald-500"
+                    )}
+                  />
+                  {errors.pagadorNome && <p className="text-red-500 text-xs mt-1">{errors.pagadorNome}</p>}
+                </div>
+
+                <div>
+                  <label htmlFor="pagadorDocumento-single" className="block text-sm font-bold text-gray-900 mb-1">
+                    CPF ou CNPJ de quem pagou
+                  </label>
+                  <input
+                    id="pagadorDocumento-single"
+                    type="text"
+                    value={data.pagadorDocumento}
+                    onChange={(e) => handleDocumentChange("pagadorDocumento", e.target.value)}
+                    placeholder="000.000.000-00"
+                    maxLength={18}
+                    className="w-full px-4 py-2.5 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
+                  />
+                </div>
+              </div>
+
+              {/* Linha Recebedor */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="recebedorNome-single" className="block text-sm font-bold text-gray-900 mb-1">
+                    Quem recebeu? (Recebedor) <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="recebedorNome-single"
+                    type="text"
+                    name="recebedorNome"
+                    value={data.recebedorNome}
+                    onChange={handleChange}
+                    placeholder="Seu nome completo ou empresa"
+                    className={cn(
+                      "w-full px-4 py-2.5 text-base border rounded-xl focus:ring-2 outline-none transition-all",
+                      errors.recebedorNome ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-500 focus:border-emerald-500"
+                    )}
+                  />
+                  {errors.recebedorNome && <p className="text-red-500 text-xs mt-1">{errors.recebedorNome}</p>}
+                </div>
+
+                <div>
+                  <label htmlFor="recebedorDocumento-single" className="block text-sm font-bold text-gray-900 mb-1">
+                    CPF ou CNPJ de quem recebeu
+                  </label>
+                  <input
+                    id="recebedorDocumento-single"
+                    type="text"
+                    value={data.recebedorDocumento}
+                    onChange={(e) => handleDocumentChange("recebedorDocumento", e.target.value)}
+                    placeholder="000.000.000-00"
+                    maxLength={18}
+                    className="w-full px-4 py-2.5 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
+                  />
+                </div>
+              </div>
+
+              {/* Referente a */}
+              <div>
+                <label htmlFor="referenteA-single" className="block text-sm font-bold text-gray-900 mb-1">
+                  Referente a quê? (Descrição do Pagamento) <span className="text-red-500">*</span>
+                </label>
+                <textarea
+                  id="referenteA-single"
+                  name="referenteA"
+                  value={data.referenteA}
+                  onChange={handleChange}
+                  rows={2}
+                  placeholder="Ex: Pagamento referente a serviços prestados"
+                  className={cn(
+                    "w-full px-4 py-2.5 text-base border rounded-xl focus:ring-2 outline-none transition-all resize-none",
+                    errors.referenteA ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-500 focus:border-emerald-500"
+                  )}
+                />
+                {errors.referenteA && <p className="text-red-500 text-xs mt-1">{errors.referenteA}</p>}
+                <div className="flex flex-wrap gap-1.5 mt-2">
+                  {[
+                    "Prestação de serviços",
+                    "Venda de item usado",
+                    "Diária de mão de obra",
+                    "Sinal de negócio",
+                    "Acerto de contas",
+                  ].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setData((prev) => ({ ...prev, referenteA: `Pagamento referente a ${preset.toLowerCase()}` }))}
+                      className="text-xs px-2.5 py-1 bg-gray-100 hover:bg-emerald-50 hover:text-emerald-800 text-gray-700 rounded-lg transition-colors cursor-pointer border border-gray-200"
+                    >
+                      + {preset}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Cidade e Data */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="cidade-single" className="block text-sm font-bold text-gray-900 mb-1">
+                    Cidade de Emissão <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="cidade-single"
+                    type="text"
+                    name="cidade"
+                    value={data.cidade}
+                    onChange={handleChange}
+                    placeholder="Sua Cidade"
+                    className={cn(
+                      "w-full px-4 py-2.5 text-base border rounded-xl focus:ring-2 outline-none transition-all",
+                      errors.cidade ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-500 focus:border-emerald-500"
+                    )}
+                  />
+                  {errors.cidade && <p className="text-red-500 text-xs mt-1">{errors.cidade}</p>}
+                </div>
+
+                <div>
+                  <label htmlFor="data-single" className="block text-sm font-bold text-gray-900 mb-1">
+                    Data do Pagamento <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="data-single"
+                    type="date"
+                    name="data"
+                    value={data.data}
+                    onChange={handleChange}
+                    className="w-full px-4 py-2.5 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none transition-all"
+                  />
+                </div>
+              </div>
+
+              {/* Opções extras */}
+              <div className="flex flex-wrap items-center justify-between gap-3 p-3 bg-gray-50 rounded-xl border border-gray-200">
+                <label className="flex items-center gap-2 cursor-pointer text-xs sm:text-sm font-semibold text-gray-800 select-none">
+                  <input
+                    type="checkbox"
+                    checked={duasVias}
+                    onChange={(e) => setDuasVias(e.target.checked)}
+                    className="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500 border-gray-300 cursor-pointer"
+                  />
+                  <span>Imprimir em 2 vias na folha A4</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setIsSignatureModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer"
+                >
+                  <PenTool className="w-3.5 h-3.5" />
+                  {data.assinaturaUrl ? "Assinatura inserida ✓" : "Assinar com o dedo ou mouse"}
+                </button>
+              </div>
+
+              {/* Botões de Ação Imediata */}
+              <div className="pt-2 space-y-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (validateSinglePage()) {
+                      handlePrint();
+                    }
+                  }}
+                  className="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-extrabold py-4 px-6 rounded-2xl flex items-center justify-center gap-3 transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 text-lg cursor-pointer"
+                >
+                  <Printer className="w-6 h-6" />
+                  <span>Imprimir / Gerar PDF Agora</span>
+                </button>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (validateSinglePage()) {
+                        handleDownloadPDF();
+                      }
+                    }}
+                    disabled={isGeneratingPDF}
+                    className="w-full bg-teal-600 hover:bg-teal-700 active:bg-teal-800 text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-sm text-sm cursor-pointer disabled:opacity-50"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>{isGeneratingPDF ? "Gerando..." : "Baixar PDF"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (validateSinglePage()) {
+                        handleWhatsApp();
+                      }
+                    }}
+                    className="w-full bg-[#25D366] hover:bg-[#128C7E] text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-sm text-sm cursor-pointer"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>Enviar WhatsApp</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <>
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-gray-900 mb-2 flex items-center gap-2">
               <FileText className="text-emerald-700" />
@@ -2628,17 +2981,10 @@ export function ReceiptGenerator({
               </button>
             </div>
           )}
+            </>
+          )}
         </div>
 
-        {/* Adskeeper Widget below the form card - Widget ID 2090668 (Desktop) / 2089552 (Mobile) */}
-        <div className="mt-4 print:hidden">
-          <AdsKeeper 
-            key={`form-ad-step-${currentStep}`} 
-            desktopWidgetId="2090668"
-            mobileWidgetId="2089552"
-            refreshKey={currentStep} 
-          />
-        </div>
       </div>
 
         {/* Preview Section */}
@@ -2924,27 +3270,13 @@ export function ReceiptGenerator({
             </div>
           </div>
 
-          {/* Adskeeper Widget below the preview card (lateral direita do gerador) - Widget ID 2090671 */}
+          {/* Espaço de Publicidade com Alta Visibilidade / Active View (Oculto na Impressão/PDF) */}
           <div className="mt-4 print:hidden">
-            <AdsKeeper 
-              key={`preview-ad-step-${currentStep}`} 
-              desktopWidgetId="2090671"
-              mobileWidgetId="2089552"
-              refreshKey={currentStep} 
-            />
+            <AdSense slot="9970959984" format="auto" />
           </div>
         </div>
       </div>
 
-      {/* Adskeeper Widget below entire generator */}
-      <div className="mt-8 print:hidden">
-        <AdsKeeper 
-          key={`bottom-ad-step-${currentStep}`} 
-          desktopWidgetId="2090668"
-          mobileWidgetId="2089552"
-          refreshKey={currentStep} 
-        />
-      </div>
       {/* Signature Modal */}
       <SignatureModal
         isOpen={isSignatureModalOpen}

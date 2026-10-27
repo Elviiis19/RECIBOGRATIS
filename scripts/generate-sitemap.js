@@ -115,7 +115,13 @@ ${ferramentas.map(slug => `  <url>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
-${slugs.map(slug => `  <url>
+  <url>
+    <loc>${baseUrl}/sobre</loc>
+    <lastmod>2026-10-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+${slugs.filter(s => s !== 'recibo-de-pagamento' && s !== 'recibo-adiantamento-salarial').map(slug => `  <url>
     <loc>${baseUrl}/${slug}</loc>
     <lastmod>2026-07-04</lastmod>
     <changefreq>weekly</changefreq>

@@ -3,7 +3,7 @@ import { useParams, Navigate, Link } from 'react-router-dom';
 import { SEO } from '../components/SEO';
 import { ReceiptGenerator } from '../components/ReceiptGenerator';
 import { AdSense } from '../components/AdSense';
-import { AdsKeeper } from '../components/AdsKeeper';
+import { FinancialTipsB2B } from '../components/FinancialTipsB2B';
 import { receiptModels } from '../data/receiptModels';
 import { CheckCircle2, ChevronRight, FileText, Video, Download, Copy, Check, ArrowRight, Zap, Sparkles, ShieldCheck, AlertTriangle, AlertCircle } from 'lucide-react';
 import { richSeoData } from '../data/richSeoContent';
@@ -119,6 +119,10 @@ export function ReceiptPage() {
 
   const finalFaqs = model.faqs || [];
 
+  const pageImage = richData?.exampleImageSrc 
+    ? `https://recibogratis.com.br${richData.exampleImageSrc}` 
+    : "https://recibogratis.com.br/og-image.webp";
+
   const softwareSchema = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -127,6 +131,7 @@ export function ReceiptPage() {
     "operatingSystem": "All",
     "applicationCategory": "BusinessApplication",
     "isAccessibleForFree": true,
+    "image": pageImage,
     "offers": {
       "@type": "Offer",
       "price": "0.00",
@@ -158,6 +163,7 @@ export function ReceiptPage() {
     "description": model.id === 'simples'
       ? "Passo a passo para gerar um recibo simples em PDF ou baixar o modelo em Word (.docx) grátis sem cadastro."
       : `Aprenda passo a passo como gerar seu ${titleLower} facilmente.`,
+    "image": pageImage,
     "step": model.id === 'simples' ? [
       {
         "@type": "HowToStep",
@@ -272,10 +278,11 @@ export function ReceiptPage() {
         keywords={model.keywords}
         schema={schemaString}
         url={currentUrl}
+        image={pageImage}
       />
       
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-emerald-800 via-emerald-600 to-teal-600 text-white py-8 md:py-12 overflow-hidden">
+      <section className={`relative bg-gradient-to-br from-emerald-800 via-emerald-600 to-teal-600 text-white ${model.id === 'simples' ? 'py-5 md:py-8' : 'py-8 md:py-12'} overflow-hidden`}>
         {/* Modern background pattern/glow */}
         <div className="absolute inset-0 bg-[url('/cubes.png')] opacity-5 mix-blend-overlay"></div>
         <div className="absolute -top-24 -right-24 w-96 h-96 bg-emerald-400 rounded-full mix-blend-multiply filter blur-3xl opacity-40 animate-blob"></div>
@@ -283,7 +290,7 @@ export function ReceiptPage() {
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
           {/* Breadcrumbs - Hierarquia Agêntica de 4 Níveis */}
-          <nav className="flex items-center text-emerald-100 text-sm mb-6 flex-wrap" aria-label="Navegação estrutural">
+          <nav className="flex items-center text-emerald-100 text-sm mb-4 sm:mb-6 flex-wrap" aria-label="Navegação estrutural">
             <ol className="flex items-center space-x-2 flex-wrap text-xs sm:text-sm">
               <li>
                 <Link to="/" className="hover:text-white transition-colors">
@@ -322,82 +329,51 @@ export function ReceiptPage() {
           </nav>
 
           <div className="text-center">
-            <h1 className="text-3xl md:text-5xl lg:text-5xl font-extrabold tracking-tight mb-4 mt-2 leading-tight">
+            <h1 className="text-2xl sm:text-3xl md:text-5xl font-extrabold tracking-tight mb-3 mt-1 leading-tight">
               {renderH1WithBreak()}
             </h1>
-            <p className="text-lg md:text-xl text-emerald-50 max-w-3xl mx-auto mb-8 font-medium leading-relaxed drop-shadow-sm">
+            <p className="text-base sm:text-lg md:text-xl text-emerald-50 max-w-3xl mx-auto mb-4 sm:mb-6 font-medium leading-relaxed drop-shadow-sm">
               {heroSubtitle}
             </p>
             
-            <div className="flex flex-col sm:flex-row justify-center items-center gap-3 text-emerald-50 font-medium text-xs sm:text-sm">
-              <div className="flex items-center gap-2 bg-black/10 px-4 py-2 rounded-full backdrop-blur-sm border border-white/10">
+            <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-3 text-emerald-50 font-medium text-xs sm:text-sm">
+              <div className="flex items-center gap-1.5 bg-black/15 px-3 py-1.5 rounded-full backdrop-blur-sm border border-white/10">
                 <CheckCircle2 className="w-4 h-4 text-emerald-300" />
                 <span>100% Gratuito</span>
               </div>
-              <div className="flex items-center gap-2 bg-black/10 px-4 py-2 rounded-full backdrop-blur-sm border border-white/10">
+              <div className="flex items-center gap-1.5 bg-black/15 px-3 py-1.5 rounded-full backdrop-blur-sm border border-white/10">
                 <CheckCircle2 className="w-4 h-4 text-emerald-300" />
                 <span>Sem Cadastro</span>
               </div>
-              <div className="flex items-center gap-2 bg-black/10 px-4 py-2 rounded-full backdrop-blur-sm border border-white/10">
+              <div className="flex items-center gap-1.5 bg-black/15 px-3 py-1.5 rounded-full backdrop-blur-sm border border-white/10">
                 <CheckCircle2 className="w-4 h-4 text-emerald-300" />
                 <span>Gera PDF na Hora</span>
               </div>
-            </div>
-            
-            <div className="flex sm:hidden justify-center mt-6">
-               <Link to="/modelos" className="text-emerald-100 hover:text-white transition-colors flex items-center gap-2 text-sm font-medium bg-black/10 px-4 py-2.5 rounded-full border border-white/10 backdrop-blur-sm">
-                  Ver Todos os Modelos
-               </Link>
+              {model.id === 'simples' && (
+                <a
+                  href="/modelos/modelo-recibo-simples.docx"
+                  download="modelo-recibo-simples.docx"
+                  className="inline-flex items-center gap-1.5 bg-blue-600/90 hover:bg-blue-600 px-3.5 py-1.5 rounded-full backdrop-blur-sm border border-blue-400/40 text-white font-bold transition-all shadow-sm"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Baixar Modelo Word (.docx)</span>
+                </a>
+              )}
             </div>
           </div>
         </div>
       </section>
 
-      {/* SEO Intro Above Fold */}
-      <section className="relative z-20 -mt-8 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
-        <div className="bg-white rounded-2xl p-6 md:p-8 border border-emerald-100 shadow-md text-center">
-          <p className="text-lg md:text-xl text-gray-800 leading-relaxed font-medium m-0">
-            {richData?.intro || model.seoContent?.p1 || defaultIntro}
-          </p>
-
-          {model.id === 'simples' && (
-            <div className="mt-6 pt-6 border-t border-gray-100 grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  const el = document.getElementById('generator');
-                  if (el) el.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm shadow-sm transition-all cursor-pointer hover:shadow-md"
-              >
-                <Zap className="w-4 h-4 text-emerald-200" />
-                <span>Preencher Online (PDF)</span>
-              </button>
-
-              <a
-                href="/modelos/modelo-recibo-simples.docx"
-                download="modelo-recibo-simples.docx"
-                className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold text-sm shadow-sm transition-all cursor-pointer hover:shadow-md"
-              >
-                <Download className="w-4 h-4 text-blue-200" />
-                <span>Baixar Modelo em Word</span>
-              </a>
-
-              <button
-                type="button"
-                onClick={() => {
-                  const el = document.getElementById('exemplos-prontos');
-                  if (el) el.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className="flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-800 font-bold text-sm border border-gray-300 transition-all cursor-pointer"
-              >
-                <FileText className="w-4 h-4 text-gray-600" />
-                <span>Ver Modelos Prontos</span>
-              </button>
-            </div>
-          )}
-        </div>
-      </section>
+      {/* SEO Intro Above Fold for other models */}
+      {model.id !== 'simples' && (
+        <section className="relative z-20 -mt-8 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
+          <div className="bg-white rounded-2xl p-6 md:p-8 border border-emerald-100 shadow-md text-center">
+            <p className="text-lg md:text-xl text-gray-800 leading-relaxed font-medium m-0">
+              {richData?.intro || model.seoContent?.p1 || defaultIntro}
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* Generator Section */}
       <section id="generator" className="pb-12 bg-gray-50 relative z-10 pt-4 scroll-mt-6">
@@ -406,6 +382,7 @@ export function ReceiptPage() {
             key={model.slug}
             title={model.title} 
             defaultReferenteA={model.defaultReferenteA}
+            singlePageMode={model.id === 'simples'}
           />
         </div>
       </section>
@@ -520,6 +497,20 @@ export function ReceiptPage() {
                 <p className="text-gray-600 text-lg mb-6 leading-relaxed">
                   Veja abaixo um exemplo real de recibo preenchido conforme as normas jurídicas brasileiras. Você pode <strong>baixar o arquivo original em Word (.docx)</strong> diretamente do nosso site para editar em seu computador, imprimir em branco para preencher com caneta, ou usar nosso gerador online no topo da página:
                 </p>
+
+                {/* Imagem do Recibo Preenchido para Rich Snippet Google SERP */}
+                <div className="mb-8 rounded-2xl overflow-hidden border border-gray-200 shadow-sm bg-white p-3 text-center max-w-2xl mx-auto">
+                  <img 
+                    src="/modelo-recibo-simples-preenchido.webp" 
+                    alt="Modelo de recibo simples de pagamento preenchido em PDF" 
+                    title="Modelo de Recibo Simples e Recibo de Pagamento Preenchido"
+                    loading="lazy"
+                    className="w-full h-auto object-contain mx-auto rounded-xl"
+                  />
+                  <p className="text-xs text-gray-500 mt-2 font-medium">
+                    Exemplo oficial de recibo preenchido válido em todo o território nacional (Arts. 319 e 320 do Código Civil).
+                  </p>
+                </div>
 
                 {/* Card visual do modelo fiel à imagem enviada */}
                 <div className="bg-white rounded-2xl border-2 border-gray-200 shadow-md p-6 md:p-10 mb-8 transition-shadow hover:shadow-lg">
@@ -1103,6 +1094,27 @@ export function ReceiptPage() {
             </div>
           </div>
 
+          {/* Distribuição de Autoridade Interna: 52 páginas de nicho passam link juice para /recibo-simples */}
+          {model.id !== 'simples' && (
+            <div className="mt-12 bg-emerald-50/80 border border-emerald-200 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+              <div>
+                <h4 className="font-bold text-gray-900 text-base mb-1">
+                  Precisa de um modelo geral de quitação financeira?
+                </h4>
+                <p className="text-sm text-gray-600">
+                  Para pagamentos gerais do dia a dia, preencha nosso <strong>recibo simples e de pagamento online</strong> em 1 tela com PDF e Word gratuitos sem marca d'água.
+                </p>
+              </div>
+              <Link
+                to="/recibo-simples"
+                className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-sm transition-colors"
+              >
+                <span>Acessar Recibo Simples Online</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          )}
+
           {/* FAQs Section */}
           {finalFaqs.length > 0 ? (
             <div className="mt-20">
@@ -1136,6 +1148,9 @@ export function ReceiptPage() {
               </Link>
             </div>
           )}
+
+          {/* Módulo de Alto CPC: Finanças Empresariais, Conta PJ e Maquininhas */}
+          <FinancialTipsB2B />
 
           {/* E-E-A-T Editorial Review & Author Credentials Badge */}
           <div className="mt-14 bg-white border border-gray-200 rounded-3xl p-6 md:p-8 shadow-sm flex flex-col md:flex-row items-center md:items-start gap-6">
@@ -1200,7 +1215,6 @@ export function ReceiptPage() {
 
           <AdSense />
 
-          <AdsKeeper key={`receipt-seo-ad-${model.slug}`} desktopWidgetId="2090668" mobileWidgetId="2089552" refreshKey={model.slug} className="my-8" />
 
           {/* Related Models (Internal Linking) */}
           <div className="mt-16 border-t border-gray-100 pt-12">

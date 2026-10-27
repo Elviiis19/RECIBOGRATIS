@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { SEO } from '../components/SEO';
+import { AdSense } from '../components/AdSense';
 import { receiptModels } from '../data/receiptModels';
 import { blogPosts } from '../data/blogPosts';
 import { blogCategories } from '../data/blogTypes';
@@ -431,9 +432,9 @@ export function Home() {
   return (
     <>
       <SEO 
-        title="Recibo Grátis | Recibo Online, Simples e de Pagamento"
-        description="Gere recibo online grátis na hora. Emita recibo simples, de pagamento, prestação de serviços e aluguel em PDF e Word sem cadastro e com opção de QR Code Pix."
-        keywords="recibo gratis, recibo online, recibo simples, recibo de pagamento, gerador de recibo online, recibo de prestacao de servicos, recibo de aluguel, recibo com pix, baixar modelo recibo word"
+        title="Recibo Online Grátis — Gerador de Recibos em PDF e Word (Sem Marca d'Água)"
+        description="Gere recibo online grátis na hora. Emita recibos em PDF e Word sem cadastro, sem marca d'água e com opção de QR Code Pix. Rápido, seguro e legal."
+        keywords="recibo online, recibo gratis, gerador de recibo, criar recibo online, emitir recibo gratis, modelo de recibo, recibo em pdf, recibo em word, recibo pix"
         schema={JSON.stringify({ 
           "@context": "https://schema.org", 
           "@graph": [
@@ -465,7 +466,7 @@ export function Home() {
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight mb-4 leading-tight drop-shadow-sm">
             Recibo Online Grátis <br className="hidden sm:inline" />
-            <span className="text-emerald-300">Simples e de Pagamento</span>
+            <span className="text-emerald-300">Gerador em PDF e Word</span>
           </h1>
 
           <p className="text-base sm:text-lg md:text-xl text-emerald-100 max-w-3xl mx-auto mb-8 font-normal leading-relaxed">
@@ -544,7 +545,7 @@ export function Home() {
               className="bg-white text-emerald-900 hover:bg-emerald-50 active:bg-emerald-100 px-7 py-3.5 rounded-full transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 flex items-center justify-center gap-2 w-full sm:w-auto min-h-[48px]"
             >
               <FileText className="w-5 h-5 text-emerald-700" />
-              <span>Abrir Gerador Completo</span>
+              <span>Criar Recibo Simples (1 Tela)</span>
             </Link>
 
             <a 
@@ -656,6 +657,11 @@ export function Home() {
               </Link>
             ))}
           </div>
+        </div>
+
+        {/* Bloco AdSense de Alta Visibilidade (Home Top) */}
+        <div className="max-w-4xl mx-auto mt-8 print:hidden">
+          <AdSense slot="9970959984" format="auto" />
         </div>
       </section>
 
