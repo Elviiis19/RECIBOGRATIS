@@ -83,37 +83,83 @@ export function SEO({ title, description, keywords, schema, url, image }: SEOPro
         type="application/ld+json" 
         dangerouslySetInnerHTML={{ __html: JSON.stringify({
           "@context": "https://schema.org",
-          "@type": "Organization",
-          "@id": "https://recibogratis.com.br/#organization",
-          "name": "Recibo Grátis",
-          "url": "https://recibogratis.com.br",
-          "logo": {
-            "@type": "ImageObject",
-            "url": "https://recibogratis.com.br/logo.png",
-            "width": 512,
-            "height": 512
-          },
-          "image": "https://recibogratis.com.br/og-image.webp",
-          "description": "Plataforma de emissão e geração de recibos online gratuitos com validade jurídica.",
-          "founder": {
-            "@type": "Person",
-            "name": "Elvis Dias",
-            "jobTitle": "Jornalista Profissional (DRT 1466/RO)"
-          },
-          "contactPoint": {
-            "@type": "ContactPoint",
-            "telephone": "+55-69-98103-9664",
-            "contactType": "customer service",
-            "areaServed": "BR",
-            "availableLanguage": ["Portuguese", "pt-BR"]
-          },
-          "identifier": {
-            "@type": "PropertyValue",
-            "name": "CNPJ",
-            "value": "43.027.941/0001-21"
-          },
-          "sameAs": [
-            "https://recibogratis.com.br"
+          "@graph": [
+            {
+              "@type": "WebSite",
+              "@id": "https://recibogratis.com.br/#website",
+              "name": "Recibo Grátis",
+              "alternateName": ["ReciboGratis", "recibogratis.com.br"],
+              "url": "https://recibogratis.com.br",
+              "inLanguage": "pt-BR",
+              "publisher": {
+                "@id": "https://recibogratis.com.br/#organization"
+              },
+              "potentialAction": {
+                "@type": "SearchAction",
+                "target": {
+                  "@type": "EntryPoint",
+                  "urlTemplate": "https://recibogratis.com.br/modelos?busca={search_term_string}"
+                },
+                "query-input": "required name=search_term_string"
+              }
+            },
+            {
+              "@type": "Organization",
+              "@id": "https://recibogratis.com.br/#organization",
+              "name": "Recibo Grátis",
+              "alternateName": ["ReciboGratis", "recibogratis.com.br"],
+              "url": "https://recibogratis.com.br",
+              "logo": {
+                "@type": "ImageObject",
+                "url": "https://recibogratis.com.br/logo.png",
+                "width": 512,
+                "height": 512
+              },
+              "image": "https://recibogratis.com.br/og-image.webp",
+              "description": "Plataforma gratuita para gerar recibos, contratos simples e declarações online com validade jurídica em PDF e Word.",
+              "founder": {
+                "@type": "Person",
+                "name": "Elvis Dias",
+                "jobTitle": "Jornalista Profissional (DRT 1466/RO)"
+              },
+              "contactPoint": {
+                "@type": "ContactPoint",
+                "telephone": "+55-69-98103-9664",
+                "contactType": "customer service",
+                "areaServed": "BR",
+                "availableLanguage": ["Portuguese", "pt-BR"]
+              },
+              "identifier": {
+                "@type": "PropertyValue",
+                "name": "CNPJ",
+                "value": "43.027.941/0001-21"
+              },
+              "sameAs": [
+                "https://www.youtube.com/@Recibogratis",
+                "https://www.instagram.com/recibogratis"
+              ]
+            },
+            {
+              "@type": "WebPage",
+              "@id": `${normalizedUrl}#webpage`,
+              "url": normalizedUrl,
+              "name": fullTitle,
+              "description": description,
+              "inLanguage": "pt-BR",
+              "isPartOf": {
+                "@id": "https://recibogratis.com.br/#website"
+              },
+              "about": {
+                "@id": "https://recibogratis.com.br/#organization"
+              },
+              "primaryImageOfPage": {
+                "@type": "ImageObject",
+                "url": ogImage
+              },
+              "breadcrumb": {
+                "@id": `${normalizedUrl}#breadcrumb`
+              }
+            }
           ]
         }) }} 
         data-schema-org-ssr="true"

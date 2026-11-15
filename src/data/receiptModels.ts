@@ -92,9 +92,9 @@ export const receiptModels = [
     title: "Recibo Simples",
     shortDescription:
       "Gere seu recibo simples e de pagamento em segundos em PDF ou baixe o modelo editável em Word (.docx). 100% grátis, sem cadastro e sem marca d'água!",
-    seoTitle: "Recibo Simples e de Pagamento Online — Sem Marca d'Água (PDF e Word)",
+    seoTitle: "Recibo Simples | Recibo de Pagamento PDF e Word",
     seoDescription:
-      "Gere seu recibo simples e de pagamento online grátis. Baixe na hora em PDF e Word sem marca d'água e sem cadastro. Válido em todo o Brasil (Arts. 319 e 320 do Código Civil).",
+      "Gere seu recibo simples ou recibo de pagamento online grátis. Baixe na hora em PDF e Word sem marca d'água e sem cadastro. Válido em todo o Brasil (Arts. 319 e 320 do Código Civil).",
     keywords:
       "recibo simples, recibo de pagamento, recibo simples online, recibo de pagamento online, modelo de recibo simples, recibo simples sem marca dagua, recibo simples pdf, recibo simples word, recibo simples docx, recibo de pagamento simples para imprimir, recibo simples sem cadastro",
     defaultReferenteA:
@@ -176,6 +176,31 @@ export const receiptModels = [
         question: "Como adicionar QR Code Pix no recibo simples?",
         answer:
           "No nosso gerador, você pode marcar a opção de Chave Pix, digitar sua chave e o sistema cria automaticamente um QR Code dinâmico/estático direto no corpo do recibo. Seu cliente pode apontar a câmera do celular no documento e pagar na hora!"
+      },
+      {
+        question: "O recibo de pagamento gerado online substitui o recibo de papel?",
+        answer:
+          "Sim. O recibo de pagamento gerado online possui exatamente o mesmo valor probatório do recibo em talão de papelaria (Arts. 319 e 320 do Código Civil), desde que contenha identificação das partes, valor, descrição, data e assinatura."
+      },
+      {
+        question: "Como fazer um recibo de pagamento no Word ou PDF sem marca d'água?",
+        answer:
+          "Basta preencher os dados no gerador no topo desta página e escolher se deseja baixar em PDF, Word (.docx) editável ou imagem PNG. Todos os formatos saem 100% limpos e sem marca d'água."
+      },
+      {
+        question: "Qual a diferença entre recibo de pagamento e comprovante de Pix bancário?",
+        answer:
+          "O comprovante do banco prova apenas que o dinheiro saiu de uma conta para outra, mas não especifica o motivo do acordo nem dá quitação contratual. O recibo de pagamento formaliza exatamente o que foi quitado e impede cobranças duplicadas."
+      },
+      {
+        question: "Como emitir recibo de pagamento em duas vias?",
+        answer:
+          "Ao finalizar o preenchimento no gerador acima, basta ativar a opção de imprimir/gerar em 2 vias ou duplicar o arquivo em Word (.docx). Uma via assinada fica com quem pagou e a segunda via serve de controle para quem recebeu."
+      },
+      {
+        question: "Posso usar este recibo de pagamento para serviços, diárias e aluguel?",
+        answer:
+          "Sim. O modelo simples de recibo de pagamento atende serviços pontuais, diárias, compras particulares e acertos. Para aluguéis com condomínio/IPTU ou serviços com detalhamento técnico, você também pode usar nossos geradores dedicados de Aluguel e Prestação de Serviços."
       }
     ],
   },

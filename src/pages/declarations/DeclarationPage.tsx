@@ -2,7 +2,6 @@ import { useParams, Navigate, Link } from 'react-router-dom';
 import { SEO } from '../../components/SEO';
 import { DeclarationGenerator } from '../../components/DeclarationGenerator';
 import { AdSense } from '../../components/AdSense';
-import { AdsKeeper } from '../../components/AdsKeeper';
 import { declarationModels } from '../../data/declarationModels';
 import { CheckCircle2, ChevronRight, FileText } from 'lucide-react';
 import { declarationSeoData } from '../../data/declarationSeoContent';
@@ -175,9 +174,7 @@ export default function DeclarationPage() {
           <DeclarationGenerator modelId={model.id} />
         </div>
 
-        <AdsKeeper className="mb-12" />
-
-        <AdSense slot="1234567890" className="mb-16" />
+        <AdSense slot="9970959984" className="mb-16" />
 
         {/* SEO Content Section */}
         <div className="max-w-4xl mx-auto bg-white rounded-3xl shadow-sm border border-gray-100 p-8 md:p-12 mb-16">
@@ -235,7 +232,7 @@ export default function DeclarationPage() {
           </div>
         )}
 
-        <AdSense slot="0987654321" />
+        <AdSense slot="9970959984" />
       </div>
     </div>
   );

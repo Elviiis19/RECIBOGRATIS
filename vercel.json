@@ -1,6 +1,73 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/recibo-de-pagamento",
+      "destination": "/recibo-simples",
+      "permanent": true
+    },
+    {
+      "source": "/recibo-adiantamento-salarial",
+      "destination": "/recibo-de-adiantamento-salarial",
+      "permanent": true
+    },
+    {
+      "source": "/historico",
+      "destination": "/meus-documentos",
+      "permanent": true
+    },
+    {
+      "source": "/declaracoes/contrato-de-prestacao-de-servicos-simples",
+      "destination": "/contrato-de-prestacao-de-servicos-simples",
+      "permanent": true
+    },
+    {
+      "source": "/declaracoes/contrato-de-locacao-residencial-simples",
+      "destination": "/contrato-de-locacao-residencial-simples",
+      "permanent": true
+    },
+    {
+      "source": "/declaracoes/contrato-de-compra-e-venda-de-veiculo-simples",
+      "destination": "/contrato-de-compra-e-venda-de-veiculo-simples",
+      "permanent": true
+    },
+    {
+      "source": "/contrato-de-prestacao-de-servicos",
+      "destination": "/contrato-de-prestacao-de-servicos-simples",
+      "permanent": true
+    },
+    {
+      "source": "/contrato-de-aluguel-simples",
+      "destination": "/contrato-de-locacao-residencial-simples",
+      "permanent": true
+    },
+    {
+      "source": "/contrato-de-compra-e-venda-de-veiculo",
+      "destination": "/contrato-de-compra-e-venda-de-veiculo-simples",
+      "permanent": true
+    },
+    {
+      "source": "/contrato-de-diarista-simples",
+      "destination": "/contrato-de-diarista-e-faxina-simples",
+      "permanent": true
+    },
+    {
+      "source": "/contrato-de-empreitada-simples",
+      "destination": "/contrato-de-empreitada-obra-simples",
+      "permanent": true
+    },
+    {
+      "source": "/contrato-de-parceria-simples",
+      "destination": "/contrato-de-parceria-comercial-simples",
+      "permanent": true
+    },
+    {
+      "source": "/contrato-de-sublocacao-de-imovel-simples",
+      "destination": "/contrato-de-sublocacao-simples",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",

@@ -14,7 +14,6 @@ import {
   FileText
 } from "lucide-react";
 import { AdSense } from "../../components/AdSense";
-import { AdsKeeper } from "../../components/AdsKeeper";
 
 export function ContractIndex() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -206,8 +205,7 @@ export function ContractIndex() {
           </div>
         )}
 
-        <AdsKeeper className="mb-12" />
-        <AdSense slot="9876543210" className="mb-16" />
+        <AdSense slot="9970959984" className="mb-16" />
 
         {/* Informative Pillar Strategy Box */}
         <section className="bg-white rounded-3xl border border-gray-100 p-8 md:p-12 shadow-sm mb-16">

@@ -5,7 +5,7 @@ import { ReceiptGenerator } from '../components/ReceiptGenerator';
 import { AdSense } from '../components/AdSense';
 import { FinancialTipsB2B } from '../components/FinancialTipsB2B';
 import { receiptModels } from '../data/receiptModels';
-import { CheckCircle2, ChevronRight, FileText, Video, Download, Copy, Check, ArrowRight, Zap, Sparkles, ShieldCheck, AlertTriangle, AlertCircle } from 'lucide-react';
+import { CheckCircle2, ChevronRight, FileText, Video, Download, Copy, Check, ArrowRight, Zap, Sparkles, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { richSeoData } from '../data/richSeoContent';
 import { YoutubeEmbed } from '../components/YoutubeEmbed';
 import { getReceiptGuide } from '../data/receiptGuides';
@@ -46,23 +46,37 @@ export function ReceiptPage() {
 
   const currentUrl = `https://recibogratis.com.br/${model.slug}`;
 
-  // Helper de categoria para estrutura de 4 níveis
-  const getModelCategory = (slug: string) => {
-    if (slug.includes('aluguel') || slug.includes('chaves') || slug.includes('sinal')) {
-      return { name: 'Locação e Imóveis', slug: 'locacao-e-imoveis' };
+  const relatedContractLink = (() => {
+    const s = model.slug;
+    if (s.includes('aluguel') || s.includes('chaves')) {
+      return { to: '/contrato-de-locacao-residencial-simples', label: 'Contrato de Aluguel (1 Página)' };
     }
-    if (slug.includes('mei') || slug.includes('salario') || slug.includes('adiantamento') || slug.includes('diaria') || slug.includes('vale') || slug.includes('pensao')) {
-      return { name: 'Trabalho e Salários', slug: 'trabalho-e-salarios' };
+    if (s.includes('veiculo') || s.includes('compra-e-venda') || s.includes('sinal')) {
+      return { to: '/contrato-de-compra-e-venda-de-veiculo-simples', label: 'Contrato de Compra e Venda' };
     }
-    if (slug === 'recibo-simples' || slug === 'recibo-pix' || slug === 'recibo-com-logo' || slug === 'recibo-de-compra-e-venda' || slug === 'recibo-de-quitacao' || slug === 'recibo-de-doacao' || slug.includes('promissoria') || slug.includes('ordem-de-servico') || slug.includes('orcamento')) {
-      return { name: 'Comercial e Pagamentos', slug: 'comercial-e-pagamentos' };
+    if (s.includes('diarista') || s.includes('faxin')) {
+      return { to: '/contrato-de-diarista-e-faxina-simples', label: 'Contrato de Diarista (1 Página)' };
     }
-    return { name: 'Serviços e Autônomos', slug: 'servicos-e-autonomos' };
-  };
+    if (s.includes('pedreiro') || s.includes('pintor') || s.includes('eletricista') || s.includes('encanador') || s.includes('gesseiro') || s.includes('telhadista') || s.includes('marceneiro') || s.includes('serralheiro')) {
+      return { to: '/contrato-de-empreitada-obra-simples', label: 'Contrato de Empreitada e Obra' };
+    }
+    return { to: '/contrato-de-prestacao-de-servicos-simples', label: 'Contrato de Prestação de Serviços' };
+  })();
 
-  const categoryInfo = getModelCategory(model.slug);
+  const deterministicRelatedModels = (() => {
+    const pillarIds = ['simples', 'servicos', 'aluguel', 'recibo-pix'];
+    const pillars = receiptModels.filter((m) => m.id !== model.id && pillarIds.includes(m.id));
+    const nicheOthers = receiptModels.filter((m) => m.id !== model.id && !pillarIds.includes(m.id));
+    let hash = 0;
+    for (let i = 0; i < model.slug.length; i++) {
+      hash = (hash * 31 + model.slug.charCodeAt(i)) >>> 0;
+    }
+    const start = nicheOthers.length > 0 ? hash % nicheOthers.length : 0;
+    const rotatedNiche = [...nicheOthers.slice(start), ...nicheOthers.slice(0, start)];
+    return [...pillars, ...rotatedNiche].slice(0, 6);
+  })();
 
-  // Generate JSON-LD Schemas com 4 níveis hierárquicos
+  // Breadcrumb enxuto de 3 níveis (Início › Recibos › Documento) para exibição limpa na SERP
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -72,23 +86,17 @@ export function ReceiptPage() {
         "@type": "ListItem",
         "position": 1,
         "name": "Início",
-        "item": "https://recibogratis.com.br"
+        "item": "https://recibogratis.com.br/"
       },
       {
         "@type": "ListItem",
         "position": 2,
-        "name": "Modelos de Recibo",
+        "name": "Recibos",
         "item": "https://recibogratis.com.br/modelos"
       },
       {
         "@type": "ListItem",
         "position": 3,
-        "name": categoryInfo.name,
-        "item": `https://recibogratis.com.br/modelos#${categoryInfo.slug}`
-      },
-      {
-        "@type": "ListItem",
-        "position": 4,
         "name": model.title,
         "item": currentUrl
       }
@@ -115,9 +123,28 @@ export function ReceiptPage() {
 
   const defaultLsiText = `Integrar a emissão deste documento ao seu planejamento financeiro diário é um passo de excelência na gestão orçamentária e regularidade fiscal das suas atividades comerciais. O documento serve como suporte contábil robusto perante a Receita Federal durante a declaração do Imposto de Renda e afasta a necessidade de controles paralelos de contabilidade, blindando sua receita contra multas. Manter o histórico de operações de caixa 100% documentado facilita a aprovação de linhas de crédito, obtenção de empréstimos e consolidação do crédito bancário e financeiro da empresa.`;
 
-  const defaultCtaText = `Pare de usar folhas soltas ou arquivos antigos em Word. Crie, emprima em PDF e envie este comprovante por WhatsApp imediatamente.`;
+  const defaultCtaText = `Pare de usar folhas soltas ou arquivos antigos em Word. Crie, imprima em PDF e envie este comprovante por WhatsApp imediatamente.`;
 
-  const finalFaqs = model.faqs || [];
+  const fallbackFaqs = [
+    {
+      question: `O ${model.title} gerado online tem validade jurídica?`,
+      answer: `Sim. Desde que contenha a identificação completa das partes (nome e CPF ou CNPJ), o valor numérico e por extenso, a descrição do pagamento, local, data e assinatura do recebedor, o ${titleLower} possui plena validade legal no Brasil conforme os artigos 319 a 326 do Código Civil (Lei nº 10.406/2002).`
+    },
+    {
+      question: `O ${model.title} sai com marca d'água ou exige cadastro?`,
+      answer: `Não. Todos os documentos do Recibo Grátis são gerados gratuitamente, sem marca d'água, sem cadastro e sem limite de emissões. Você pode baixar o ${titleLower} em PDF, Word (.docx) editável ou imagem PNG diretamente no navegador.`
+    },
+    {
+      question: `Posso usar o ${titleLower} no lugar da Nota Fiscal?`,
+      answer: `Para pessoas físicas e autônomos sem obrigatoriedade de emissão fiscal, o recibo comprova formalmente a quitação do pagamento. Já para empresas (CNPJ/MEI) que prestam serviço a outras pessoas jurídicas ou realizam circulação de mercadorias, a Nota Fiscal continua sendo exigida por lei.`
+    },
+    {
+      question: `Como preencher e enviar o ${titleLower} pelo WhatsApp?`,
+      answer: `Preencha o formulário no topo da página conferindo a prévia em tempo real. Em seguida, clique em Baixar PDF, Word (.docx) ou Compartilhar no WhatsApp para enviar o comprovante pronto ao pagador em segundos.`
+    }
+  ];
+
+  const finalFaqs = (model.faqs && model.faqs.length > 0) ? model.faqs : fallbackFaqs;
 
   const pageImage = richData?.exampleImageSrc 
     ? `https://recibogratis.com.br${richData.exampleImageSrc}` 
@@ -212,25 +239,26 @@ export function ReceiptPage() {
     ]
   };
 
-  if (model.id === 'simples') {
-    howToSchema.video = {
-      "@type": "VideoObject",
-      "name": "Como preencher recibo simples online passo a passo",
-      "description": "Aprenda a preencher e gerar um recibo simples ou recibo comercial online com nosso gerador gratuito em PDF.",
-      "thumbnailUrl": "https://img.youtube.com/vi/l4102DNZ0NE/maxresdefault.jpg",
-      "contentUrl": "https://www.youtube.com/watch?v=l4102DNZ0NE",
-      "embedUrl": "https://www.youtube.com/embed/l4102DNZ0NE",
-      "uploadDate": "2026-06-28T08:00:00-03:00",
-      "duration": "PT2M",
-      "publisher": {
-        "@type": "Organization",
-        "name": "Recibo Grátis",
-        "logo": {
-          "@type": "ImageObject",
-          "url": "https://recibogratis.com.br/logo.png"
-        }
-      }
-    };
+  const videoSchema = model.id === 'simples' ? {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    "@id": `${currentUrl}#video`,
+    "name": "Como fazer recibo de pagamento e recibo simples online passo a passo",
+    "description": "Aprenda a preencher e gerar um recibo de pagamento simples online com nosso gerador gratuito em PDF e Word sem marca d'água.",
+    "thumbnailUrl": ["https://img.youtube.com/vi/l4102DNZ0NE/maxresdefault.jpg"],
+    "contentUrl": "https://www.youtube.com/watch?v=l4102DNZ0NE",
+    "embedUrl": "https://www.youtube.com/embed/l4102DNZ0NE",
+    "uploadDate": "2026-06-28T08:00:00-03:00",
+    "duration": "PT2M",
+    "inLanguage": "pt-BR",
+    "isAccessibleForFree": true,
+    "publisher": {
+      "@id": "https://recibogratis.com.br/#organization"
+    }
+  } : null;
+
+  if (videoSchema) {
+    howToSchema.video = { "@id": `${currentUrl}#video` };
   }
 
   const faqSchema = finalFaqs.length > 0 ? {
@@ -252,6 +280,7 @@ export function ReceiptPage() {
     { ...softwareSchema, "@context": undefined },
     { ...howToSchema, "@context": undefined }
   ];
+  if (videoSchema) schemas.push({ ...videoSchema, "@context": undefined });
   if (faqSchema) schemas.push({ ...faqSchema, "@context": undefined });
   
   const schemaString = JSON.stringify({
@@ -289,7 +318,7 @@ export function ReceiptPage() {
         <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-teal-400 rounded-full mix-blend-multiply filter blur-3xl opacity-40 animate-blob" style={{ animationDelay: '2s' }}></div>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10">
-          {/* Breadcrumbs - Hierarquia Agêntica de 4 Níveis */}
+          {/* Breadcrumbs - Hierarquia limpa de 3 níveis */}
           <nav className="flex items-center text-emerald-100 text-sm mb-4 sm:mb-6 flex-wrap" aria-label="Navegação estrutural">
             <ol className="flex items-center space-x-2 flex-wrap text-xs sm:text-sm">
               <li>
@@ -302,15 +331,7 @@ export function ReceiptPage() {
               </li>
               <li>
                 <Link to="/modelos" className="hover:text-white transition-colors">
-                  <span>Modelos</span>
-                </Link>
-              </li>
-              <li>
-                <ChevronRight className="w-3.5 h-3.5 text-emerald-300/70" />
-              </li>
-              <li>
-                <Link to={`/modelos#${categoryInfo.slug}`} className="hover:text-white transition-colors">
-                  <span>{categoryInfo.name}</span>
+                  <span>Recibos</span>
                 </Link>
               </li>
               <li>
@@ -339,15 +360,15 @@ export function ReceiptPage() {
             <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-3 text-emerald-50 font-medium text-xs sm:text-sm">
               <div className="flex items-center gap-1.5 bg-black/15 px-3 py-1.5 rounded-full backdrop-blur-sm border border-white/10">
                 <CheckCircle2 className="w-4 h-4 text-emerald-300" />
-                <span>100% Gratuito</span>
+                <span>100% Gratuito e Sem Cadastro</span>
               </div>
               <div className="flex items-center gap-1.5 bg-black/15 px-3 py-1.5 rounded-full backdrop-blur-sm border border-white/10">
                 <CheckCircle2 className="w-4 h-4 text-emerald-300" />
-                <span>Sem Cadastro</span>
+                <span>Sem Marca d'Água</span>
               </div>
               <div className="flex items-center gap-1.5 bg-black/15 px-3 py-1.5 rounded-full backdrop-blur-sm border border-white/10">
                 <CheckCircle2 className="w-4 h-4 text-emerald-300" />
-                <span>Gera PDF na Hora</span>
+                <span>PDF, Word (.docx) e PNG</span>
               </div>
               {model.id === 'simples' && (
                 <a
@@ -382,7 +403,7 @@ export function ReceiptPage() {
             key={model.slug}
             title={model.title} 
             defaultReferenteA={model.defaultReferenteA}
-            singlePageMode={model.id === 'simples'}
+            singlePageMode={!model.slug.includes('nota-promissoria')}
           />
         </div>
       </section>
@@ -610,10 +631,10 @@ export function ReceiptPage() {
               <article id="exemplos-prontos" className="scroll-mt-6">
                 <h2 className="text-3xl tracking-tight font-bold text-gray-900 mb-3 flex items-center gap-3">
                   <CheckCircle2 className="w-8 h-8 text-emerald-500 flex-shrink-0" />
-                  Modelos de recibo prontos para copiar (por situação)
+                  Modelos de recibo de pagamento prontos para copiar
                 </h2>
                 <p className="text-gray-600 text-lg mb-6 leading-relaxed">
-                  Precisa de um modelo pronto para mandar pelo WhatsApp, imprimir ou colar no seu editor? Escolha a sua situação abaixo e clique em <strong>"Copiar Modelo"</strong>:
+                  Precisa de um modelo de <strong>recibo de pagamento</strong> pronto para mandar pelo WhatsApp, imprimir ou colar no Word? Escolha a situação abaixo e clique em <strong>"Copiar Modelo"</strong>:
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -1094,32 +1115,60 @@ export function ReceiptPage() {
             </div>
           </div>
 
-          {/* Distribuição de Autoridade Interna: 52 páginas de nicho passam link juice para /recibo-simples */}
-          {model.id !== 'simples' && (
-            <div className="mt-12 bg-emerald-50/80 border border-emerald-200 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+          {/* Distribuição de Autoridade Interna + Cross-linking para Contratos */}
+          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-4">
+            {model.id !== 'simples' && (
+              <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-6 flex flex-col justify-between gap-4 shadow-sm">
+                <div>
+                  <h4 className="font-bold text-gray-900 text-base mb-1">
+                    Precisa de um recibo de pagamento geral?
+                  </h4>
+                  <p className="text-sm text-gray-600">
+                    Para quitações gerais do dia a dia, preencha nosso <strong>recibo de pagamento online</strong> em 1 tela com PDF e Word gratuitos sem marca d'água.
+                  </p>
+                </div>
+                <Link
+                  to="/recibo-simples"
+                  className="self-start inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-sm transition-colors"
+                >
+                  <span>Gerar Recibo de Pagamento Online</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            )}
+
+            <div className={`bg-blue-50/80 border border-blue-200 rounded-2xl p-6 flex flex-col justify-between gap-4 shadow-sm ${model.id === 'simples' ? 'md:col-span-2 sm:flex-row sm:items-center' : ''}`}>
               <div>
                 <h4 className="font-bold text-gray-900 text-base mb-1">
-                  Precisa de um modelo geral de quitação financeira?
+                  Vai fechar o acordo antes de receber o pagamento?
                 </h4>
                 <p className="text-sm text-gray-600">
-                  Para pagamentos gerais do dia a dia, preencha nosso <strong>recibo simples e de pagamento online</strong> em 1 tela com PDF e Word gratuitos sem marca d'água.
+                  Formalize prazos, valores e garantias em apenas 1 folha A4 com nosso gerador gratuito de contratos e declarações sem cadastro.
                 </p>
               </div>
-              <Link
-                to="/recibo-simples"
-                className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm shadow-sm transition-colors"
-              >
-                <span>Acessar Recibo Simples Online</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+              <div className="flex flex-wrap gap-2 shrink-0">
+                <Link
+                  to={relatedContractLink.to}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm shadow-sm transition-colors"
+                >
+                  <span>{relatedContractLink.label}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  to="/declaracoes/declaracao-de-residencia"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-blue-100 text-blue-800 border border-blue-200 font-bold rounded-xl text-sm transition-colors"
+                >
+                  <span>Declaração de Residência</span>
+                </Link>
+              </div>
             </div>
-          )}
+          </div>
 
           {/* FAQs Section */}
           {finalFaqs.length > 0 ? (
             <div className="mt-20">
               <h2 className="text-3xl tracking-tight font-bold text-gray-900 mb-8 border-b border-gray-100 pb-4">
-                Perguntas Frequentes (FAQ)
+                {model.id === 'simples' ? 'Dúvidas sobre recibo de pagamento e recibo simples (FAQ)' : 'Perguntas Frequentes (FAQ)'}
               </h2>
               <div className="space-y-4">
                 {finalFaqs.map((faq, index) => (
@@ -1163,7 +1212,7 @@ export function ReceiptPage() {
                   <CheckCircle2 className="w-3.5 h-3.5" /> Revisão Editorial Verificada
                 </span>
                 <span className="text-xs text-gray-500">
-                  Atualizado em Outubro de 2026
+                  Atualizado em Novembro de 2026
                 </span>
               </div>
               <h3 className="text-lg font-bold text-gray-900">
@@ -1198,14 +1247,12 @@ export function ReceiptPage() {
           <div className="text-gray-500 text-sm mt-8 pb-4 border-b border-gray-100">
             <p className="leading-relaxed">
               <span>Também precisa emitir documentos financeiros para outros serviços? Veja nossas ferramentas relacionadas: </span>
-              {receiptModels
-                .filter(m => m.id !== model.id)
-                .sort(() => 0.5 - Math.random()) // Sort randomly for now
-                .slice(0, 3)
+              {deterministicRelatedModels
+                .slice(0, 2)
                 .map((relatedModel, idx, arr) => (
                   <span key={relatedModel.id}>
                     <Link to={`/${relatedModel.slug}`} className="text-emerald-700 hover:underline hover:text-emerald-700">
-                      {relatedModel.title}
+                      {relatedModel.id === 'simples' ? 'Recibo de Pagamento Online' : relatedModel.title}
                     </Link>
                     {idx < arr.length - 1 ? ', ' : '.'}
                   </span>
@@ -1220,10 +1267,8 @@ export function ReceiptPage() {
           <div className="mt-16 border-t border-gray-100 pt-12">
             <h3 className="text-2xl font-bold text-gray-900 mb-6 text-center">Veja também outros modelos</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {receiptModels
-                .filter(m => m.id !== model.id)
-                .sort(() => 0.5 - Math.random())
-                .slice(0, 4)
+              {deterministicRelatedModels
+                .slice(2, 6)
                 .map(relatedModel => (
                   <Link 
                     key={relatedModel.id} 
@@ -1242,7 +1287,7 @@ export function ReceiptPage() {
             </div>
             <div className="text-center mt-8">
               <Link to="/modelos" className="inline-flex items-center gap-2 text-emerald-700 font-medium hover:text-emerald-700 transition-colors no-underline">
-                Ver todos os 40+ modelos <ChevronRight className="w-4 h-4" />
+                Ver todos os modelos de recibos <ChevronRight className="w-4 h-4" />
               </Link>
             </div>
           </div>

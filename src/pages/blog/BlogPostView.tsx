@@ -10,7 +10,6 @@ import {
 import { blogPosts } from "../../data/blogPosts";
 import { blogCategories } from "../../data/blogTypes";
 import { AdSenseBlock } from "../../components/AdSenseBlock";
-import { AdsKeeper } from "../../components/AdsKeeper";
 import { SEO } from "../../components/SEO";
 
 export const BlogPostView = () => {
@@ -158,7 +157,7 @@ export const BlogPostView = () => {
                 <div className="text-xs text-emerald-300 flex flex-wrap items-center gap-x-2 mt-1">
                   <span>Jornalista Profissional (DRT 1466/RO)</span>
                   <span className="hidden sm:inline">•</span>
-                  <span className="text-emerald-200">Atualizado em Outubro de 2026</span>
+                  <span className="text-emerald-200">Atualizado em Novembro de 2026</span>
                 </div>
               </div>
             </div>
@@ -284,8 +283,6 @@ export const BlogPostView = () => {
             </div>
 
             <AdSenseBlock slot="above-faq" className="mt-12" />
-
-            <AdsKeeper className="my-10" />
 
             {/* FAQs Section for Featured Snippets */}
             {post.faqs && post.faqs.length > 0 && (

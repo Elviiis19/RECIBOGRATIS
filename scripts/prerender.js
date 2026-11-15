@@ -7,24 +7,84 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const ferramentasRoutes = [
-  { path: '/valor-por-extenso', title: 'Calculadora de Valor por Extenso | Recibo Grátis', description: 'O conversor de valor por extenso é uma ferramenta online e gratuita...' },
-  { path: '/calculadora-retencao-impostos', title: 'Calculadora Retenção de Impostos | Recibo Grátis', description: '...' },
-  { path: '/calculadora-desconto-multa', title: 'Calculadora de Desconto e Multa | Recibo Grátis', description: '...' },
-  { path: '/calculadora-maquininha-cartao', title: 'Calculadora Taxas da Maquininha | Recibo Grátis', description: '...' },
-  { path: '/calculadora-dias-uteis', title: 'Calculadora de Dias Úteis | Recibo Grátis', description: '...' },
-  { path: '/conversor-horas-trabalhadas', title: 'Conversor de Horas | Recibo Grátis', description: '...' },
-  { path: '/validador-formatador-cpf-cnpj', title: 'Validador CPF/CNPJ | Recibo Grátis', description: '...' },
-  { path: '/gerador-carne-pagamento', title: 'Gerador Carnê | Recibo Grátis', description: '...' },
-  { path: '/calculadora-precificacao-produtos', title: 'Calculadora de Precificação | Recibo Grátis', description: '...' },
-  { path: '/calculadora-hora-extra', title: 'Hora Extra | Recibo Grátis', description: '...' },
-  { path: '/controle-de-fiados', title: 'Controle Fiados | Recibo Grátis', description: '...' },
-  { path: '/consultador-codigo-ibge', title: 'Consultador IBGE | Recibo Grátis', description: '...' },
-  { path: '/gerador-pix-copia-e-cola', title: 'Gerador PIX Copia e Cola | Recibo Grátis', description: '...' },
-  { path: '/leitor-decodificador-qr-code', title: 'Leitor e Decodificador de QR Code Online | Recibo Grátis', description: '...' }
+  {
+    path: '/valor-por-extenso',
+    title: 'Calculadora de Valor por Extenso | Recibo Grátis',
+    description: 'Converta qualquer valor numérico em reais para texto por extenso sem erros gramaticais. Ideal para recibos, contratos e cheques.'
+  },
+  {
+    path: '/calculadora-retencao-impostos',
+    title: 'Calculadora Retenção de Impostos (IRRF, INSS, ISS) | Recibo Grátis',
+    description: 'Simule a retenção de impostos na fonte (ISS, IRRF, INSS e PCC) em notas fiscais e recibos de prestação de serviços.'
+  },
+  {
+    path: '/calculadora-desconto-multa',
+    title: 'Calculadora de Desconto, Juros e Multa por Atraso | Recibo Grátis',
+    description: 'Calcule juros de mora diários, multa contratual por atraso ou descontos percentuais exatos em segundos.'
+  },
+  {
+    path: '/calculadora-maquininha-cartao',
+    title: 'Calculadora Taxas da Maquininha de Cartão | Recibo Grátis',
+    description: 'Descubra quanto cobrar para repassar taxas ou quanto vai receber líquido no débito e crédito à vista ou parcelado.'
+  },
+  {
+    path: '/calculadora-dias-uteis',
+    title: 'Calculadora de Dias Úteis e Prazos | Recibo Grátis',
+    description: 'Calcule dias úteis entre datas ou some prazos em dias úteis descontando sábados, domingos e feriados nacionais.'
+  },
+  {
+    path: '/conversor-horas-trabalhadas',
+    title: 'Conversor de Horas Trabalhadas para Valor em Reais | Recibo Grátis',
+    description: 'Converta horas no formato HH:MM para decimal e calcule o valor exato a pagar ou cobrar por serviços prestados.'
+  },
+  {
+    path: '/validador-formatador-cpf-cnpj',
+    title: 'Validador e Formatador de CPF e CNPJ | Recibo Grátis',
+    description: 'Valide matematicamente dígitos verificadores de CPF e CNPJ e formate números com pontuação oficial.'
+  },
+  {
+    path: '/gerador-carne-pagamento',
+    title: 'Gerador de Carnê de Pagamento Online em PDF | Recibo Grátis',
+    description: 'Crie carnês de cobrança parcelados com canhoto e recibos individuais prontos para imprimir em PDF grátis.'
+  },
+  {
+    path: '/calculadora-precificacao-produtos',
+    title: 'Calculadora de Precificação de Produtos e Markup | Recibo Grátis',
+    description: 'Calcule o preço de venda ideal considerando custo, taxas, despesas e margem de lucro real para o seu negócio.'
+  },
+  {
+    path: '/calculadora-hora-extra',
+    title: 'Calculadora de Hora Extra (50% e 100%) | Recibo Grátis',
+    description: 'Calcule o valor exato das horas extras diurnas, domingos/feriados e adicional noturno com base no salário.'
+  },
+  {
+    path: '/controle-de-fiados',
+    title: 'Controle de Fiados e Cobrança Pix Online | Recibo Grátis',
+    description: 'Caderneta digital gratuita para anotar vendas fiado, controlar saldos devedores e cobrar via WhatsApp com Pix.'
+  },
+  {
+    path: '/consultador-codigo-ibge',
+    title: 'Consultador de Código IBGE de Municípios | Recibo Grátis',
+    description: 'Encontre rapidamente os 7 dígitos oficiais (cMun) do código IBGE de qualquer cidade do Brasil para NF-e e NFS-e.'
+  },
+  {
+    path: '/gerador-pix-copia-e-cola',
+    title: 'Gerador de PIX Copia e Cola Grátis | Recibo Grátis',
+    description: 'Crie códigos PIX Copia e Cola no padrão oficial do Banco Central para enviar cobranças rápidas pelo WhatsApp.'
+  },
+  {
+    path: '/leitor-decodificador-qr-code',
+    title: 'Leitor e Decodificador de QR Code Online | Recibo Grátis',
+    description: 'Leia e decodifique imagens de QR Code ou códigos PIX diretamente no navegador, 100% gratuito e seguro.'
+  }
 ];
 
 const routes = [
-  { path: '/ferramentas', title: 'Ferramentas Online | Recibo Grátis', description: 'Diversas ferramentas úteis.' },
+  {
+    path: '/ferramentas',
+    title: 'Ferramentas Financeiras e Utilitários Online | Recibo Grátis',
+    description: 'Suíte com 15 ferramentas gratuitas para autônomos, MEIs e empresas: Pix, valor por extenso, validação CPF/CNPJ e calculadoras.'
+  },
   ...ferramentasRoutes,
   {
     path: '/',
@@ -57,6 +117,11 @@ const routes = [
     description: 'Entre em contato com a equipe do Recibo Grátis para dúvidas, sugestões ou parcerias.',
   },
   {
+    path: '/sobre',
+    title: 'Sobre Nós e Compromisso Editorial | Recibo Grátis',
+    description: 'Conheça a história, a equipe editorial e as diretrizes jurídicas e de privacidade do Recibo Grátis.',
+  },
+  {
     path: '/faq',
     title: 'Dúvidas Frequentes (FAQ) | Recibo Grátis',
     description: 'Encontre respostas para as perguntas mais comuns sobre como usar nosso gerador de recibos online e QR Code PIX.',
@@ -64,7 +129,7 @@ const routes = [
   {
     path: '/modelos',
     title: 'Todos os Modelos de Recibos | Recibo Grátis',
-    description: 'Confira nossa lista completa com mais de 40 modelos de recibos prontos para preencher e imprimir em PDF gratuitamente.',
+    description: 'Confira nossa lista completa com dezenas de modelos de recibos prontos para preencher, baixar em Word (.docx) ou imprimir em PDF gratuitamente.',
   },
   {
     path: '/meus-documentos',
@@ -101,24 +166,23 @@ async function prerender() {
   }
 
   try {
-    
     const { render } = await vite.ssrLoadModule('/src/entry-server.tsx');
     const { receiptModels } = await vite.ssrLoadModule('/src/data/receiptModels.ts');
     const { declarationModels } = await vite.ssrLoadModule('/src/data/declarationModels.ts');
+    const { contractModels } = await vite.ssrLoadModule('/src/data/contractModels.ts');
     const { blogPosts } = await vite.ssrLoadModule('/src/data/blogPosts.ts');
-
     const { blogCategories } = await vite.ssrLoadModule('/src/data/blogTypes.ts');
 
-    
     for (const model of receiptModels) {
       // Unificação de autoridade: recibo-de-pagamento redireciona para recibo-simples
-      if (model.slug === 'recibo-de-pagamento') continue;
+      if (model.slug === 'recibo-de-pagamento' || model.slug === 'recibo-adiantamento-salarial') continue;
       routes.push({
         path: `/${model.slug}`,
         title: model.seoTitle || `${model.title} | Gerador Online em PDF Grátis`,
         description: model.seoDescription || model.shortDescription,
       });
     }
+
     routes.push({
       path: '/declaracoes',
       title: 'Modelos de Declarações Prontas em PDF | Recibo Grátis',
@@ -131,6 +195,20 @@ async function prerender() {
         description: model.seoDescription || model.shortDescription,
       });
     }
+
+    routes.push({
+      path: '/contratos',
+      title: 'Pequenos Contratos de 1 Página (Sem Juridiquês) | Gerador em PDF Grátis',
+      description: 'Modelos prontos de pequenos contratos de 1 página A4 para preencher e imprimir grátis em PDF. Prestação de serviços, aluguel, veículo e diarista.',
+    });
+    for (const contract of contractModels) {
+      routes.push({
+        path: `/${contract.slug}`,
+        title: contract.seoTitle || `${contract.title} | Gerador em PDF Grátis`,
+        description: contract.seoDescription || contract.shortDescription,
+      });
+    }
+
     routes.push({
       path: '/blog',
       title: 'Blog - Dicas de Financeiro e MEI | Recibo Grátis',
@@ -157,19 +235,19 @@ async function prerender() {
 
     for (const route of routes) {
       const routeDir = path.join(distDir, route.path);
-      
+
       if (!fs.existsSync(routeDir)) {
         fs.mkdirSync(routeDir, { recursive: true });
       }
 
       const { html: appHtml } = render(route.path);
-      
+
       let html = template;
-      
-      // We process the original <head> from index.html
+
+      // Process the original <head> from index.html
       let originalHeadMatches = html.match(/<head>([\s\S]*?)<\/head>/);
       let originalHeadContent = originalHeadMatches ? originalHeadMatches[1] : '';
-      
+
       originalHeadContent = originalHeadContent.replace(/<title[^>]*>[\s\S]*?<\/title>/ig, '');
       originalHeadContent = originalHeadContent.replace(/<meta[^>]*name="description"[^>]*>/ig, '');
       originalHeadContent = originalHeadContent.replace(/<meta[^>]*name="keywords"[^>]*>/ig, '');
@@ -213,7 +291,6 @@ async function prerender() {
       }
 
       let cleanAppHtml = appHtml;
-      
       let hoistedTags = '';
 
       // Extract Title - ensure single hoisted tag and wipe from body
@@ -226,7 +303,7 @@ async function prerender() {
       const metaRegex = /<meta[^>]+>/ig;
       let metaMatch;
       while ((metaMatch = metaRegex.exec(cleanAppHtml)) !== null) {
-          hoistedTags += metaMatch[0] + '\n';
+        hoistedTags += metaMatch[0] + '\n';
       }
       cleanAppHtml = cleanAppHtml.replace(/<meta[^>]+>/ig, '');
 
@@ -234,7 +311,7 @@ async function prerender() {
       const linkRegex = /<link[^>]+rel="canonical"[^>]*>/ig;
       let linkMatch;
       while ((linkMatch = linkRegex.exec(cleanAppHtml)) !== null) {
-          hoistedTags += linkMatch[0] + '\n';
+        hoistedTags += linkMatch[0] + '\n';
       }
       cleanAppHtml = cleanAppHtml.replace(/<link[^>]+rel="canonical"[^>]*>/ig, '');
 
@@ -242,7 +319,7 @@ async function prerender() {
       const ldJsonRegex = /<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/ig;
       let ldJsonMatch;
       while ((ldJsonMatch = ldJsonRegex.exec(cleanAppHtml)) !== null) {
-          hoistedTags += ldJsonMatch[0] + '\n';
+        hoistedTags += ldJsonMatch[0] + '\n';
       }
       cleanAppHtml = cleanAppHtml.replace(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/ig, '');
 
@@ -269,74 +346,28 @@ async function prerender() {
       console.log(`Generated static HTML for ${route.path}`);
     }
 
-    // Criar redirecionamento 301 definitivo para recibo-de-pagamento -> recibo-simples
-    const redirectDir = path.join(distDir, 'recibo-de-pagamento');
-    if (!fs.existsSync(redirectDir)) {
-      fs.mkdirSync(redirectDir, { recursive: true });
-    }
-    const redirectHtml = `<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=/recibo-simples">
-  <link rel="canonical" href="https://recibogratis.com.br/recibo-simples" />
-  <title>Recibo Simples e Recibo de Pagamento Online | Recibo Grátis</title>
-  <script>window.location.replace("/recibo-simples");</script>
-</head>
-<body>
-  <p>Redirecionando para <a href="/recibo-simples">Recibo Simples e Recibo de Pagamento Online</a>...</p>
-</body>
-</html>`;
-    fs.writeFileSync(path.join(redirectDir, 'index.html'), redirectHtml, 'utf-8');
-    console.log('Generated 301 redirect for /recibo-de-pagamento -> /recibo-simples');
-
-    // Criar redirecionamento 301 para recibo-adiantamento-salarial -> recibo-de-adiantamento-salarial
-    const redirectAdiantamentoDir = path.join(distDir, 'recibo-adiantamento-salarial');
-    if (!fs.existsSync(redirectAdiantamentoDir)) {
-      fs.mkdirSync(redirectAdiantamentoDir, { recursive: true });
-    }
-    const redirectAdiantamentoHtml = `<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta http-equiv="refresh" content="0; url=/recibo-de-adiantamento-salarial">
-  <link rel="canonical" href="https://recibogratis.com.br/recibo-de-adiantamento-salarial" />
-  <title>Recibo de Adiantamento Salarial | Recibo Grátis</title>
-  <script>window.location.replace("/recibo-de-adiantamento-salarial");</script>
-</head>
-<body>
-  <p>Redirecionando para <a href="/recibo-de-adiantamento-salarial">Recibo de Adiantamento Salarial</a>...</p>
-</body>
-</html>`;
-    fs.writeFileSync(path.join(redirectAdiantamentoDir, 'index.html'), redirectAdiantamentoHtml, 'utf-8');
-    console.log('Generated 301 redirect for /recibo-adiantamento-salarial -> /recibo-de-adiantamento-salarial');
-
-    // Ensure ads.txt is present in dist directory
-    const publicAdsPath = path.resolve(__dirname, '../public/ads.txt');
-    const distAdsPath = path.join(distDir, 'ads.txt');
-    if (fs.existsSync(publicAdsPath)) {
-      fs.copyFileSync(publicAdsPath, distAdsPath);
-      console.log('Ensured ads.txt is present in dist/');
+    // Ensure stale static redirect folders are removed so vercel.json 301/308 permanent redirects take precedence
+    for (const redirectSlug of ['recibo-de-pagamento', 'recibo-adiantamento-salarial']) {
+      const legacyDir = path.join(distDir, redirectSlug);
+      if (fs.existsSync(legacyDir)) {
+        fs.rmSync(legacyDir, { recursive: true, force: true });
+      }
     }
 
-    // Ensure fresh sitemap.xml and rss.xml are present in dist
-    const publicSitemap = path.resolve(__dirname, '../public/sitemap.xml');
-    const distSitemap = path.join(distDir, 'sitemap.xml');
-    if (fs.existsSync(publicSitemap)) {
-      fs.copyFileSync(publicSitemap, distSitemap);
-      console.log('Ensured fresh sitemap.xml is present in dist/');
-    }
-
-    const publicRss = path.resolve(__dirname, '../public/rss.xml');
-    const distRss = path.join(distDir, 'rss.xml');
-    if (fs.existsSync(publicRss)) {
-      fs.copyFileSync(publicRss, distRss);
-      console.log('Ensured fresh rss.xml is present in dist/');
+    // Ensure ads.txt, sitemap.xml, rss.xml, and logo.png are present in dist directory
+    for (const staticFile of ['ads.txt', 'sitemap.xml', 'rss.xml', 'logo.png']) {
+      const publicPath = path.resolve(__dirname, `../public/${staticFile}`);
+      const distPath = path.join(distDir, staticFile);
+      if (fs.existsSync(publicPath)) {
+        fs.copyFileSync(publicPath, distPath);
+        console.log(`Ensured ${staticFile} is present in dist/`);
+      }
     }
   } catch (e) {
     console.error(e);
+    process.exitCode = 1;
   } finally {
-    vite.close();
+    await vite.close();
   }
 
   console.log('Static HTML generation complete.');

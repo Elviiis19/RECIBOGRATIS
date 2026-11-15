@@ -2,7 +2,6 @@ import { useParams, Navigate, Link } from "react-router-dom";
 import { SEO } from "../../components/SEO";
 import { ContractGenerator } from "../../components/ContractGenerator";
 import { AdSense } from "../../components/AdSense";
-import { AdsKeeper } from "../../components/AdsKeeper";
 import { contractModels, getContractBySlug } from "../../data/contractModels";
 import {
   CheckCircle2,
@@ -183,8 +182,7 @@ export function ContractPage({ customSlug }: ContractPageProps) {
         </div>
 
         {/* Middle Ad */}
-        <AdsKeeper className="mb-12" />
-        <AdSense slot="1234567890" className="mb-16" />
+        <AdSense slot="9970959984" className="mb-16" />
 
         {/* SEO Informative Content & Pillar Page Link Strategy */}
         <div className="max-w-4xl mx-auto bg-white rounded-3xl shadow-sm border border-gray-100 p-8 md:p-12 mb-16 space-y-8">
@@ -288,7 +286,7 @@ export function ContractPage({ customSlug }: ContractPageProps) {
           </div>
         </div>
 
-        <AdSense slot="0987654321" />
+        <AdSense slot="9970959984" />
       </div>
     </div>
   );

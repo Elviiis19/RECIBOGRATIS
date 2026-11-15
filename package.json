@@ -15,6 +15,7 @@
     "@vitejs/plugin-react": "^5.0.4",
     "clsx": "^2.1.1",
     "cpf-cnpj-validator": "^1.0.3",
+    "docx": "^9.15.4",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
     "extenso": "^2.1.0",

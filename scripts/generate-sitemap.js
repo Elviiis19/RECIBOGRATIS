@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const today = new Date().toISOString().split('T')[0];
 
 // Read the receiptModels.ts file to extract slugs
 const modelsFilePath = path.join(__dirname, '../src/data/receiptModels.ts');
@@ -23,7 +24,7 @@ const blogContent = fs.readFileSync(blogFilePath, 'utf-8');
 const blogSlugRegex = /slug:\s*['"]([^'"]+)['"]/g;
 const blogSlugs = [];
 while ((match = blogSlugRegex.exec(blogContent)) !== null) {
-  if (match[1] !== "financas-pessoais") { // simple ignore
+  if (match[1] !== "financas-pessoais") {
     blogSlugs.push(match[1]);
   }
 }
@@ -37,7 +38,6 @@ while ((match = categorySlugRegex.exec(blogTypesContent)) !== null) {
   blogCategorySlugs.push(match[1]);
 }
 
-
 // Read declaration models
 const declModelsFilePath = path.join(__dirname, '../src/data/declarationModels.ts');
 const declModelsContent = fs.readFileSync(declModelsFilePath, 'utf-8');
@@ -46,6 +46,16 @@ const declSlugs = [];
 while ((match = declSlugRegex.exec(declModelsContent)) !== null) {
   declSlugs.push(match[1]);
 }
+
+// Read contract models
+const contractModelsFilePath = path.join(__dirname, '../src/data/contractModels.ts');
+const contractModelsContent = fs.readFileSync(contractModelsFilePath, 'utf-8');
+const contractSlugRegex = /slug:\s*['"]([^'"]+)['"]/g;
+const contractSlugs = [];
+while ((match = contractSlugRegex.exec(contractModelsContent)) !== null) {
+  contractSlugs.push(match[1]);
+}
+
 const baseUrl = 'https://recibogratis.com.br';
 
 const ferramentas = [
@@ -65,106 +75,144 @@ const ferramentas = [
   'controle-de-fiados'
 ];
 
+const pillarReceiptSlugs = new Set([
+  'recibo-simples',
+  'recibo-pix',
+  'recibo-de-prestacao-de-servicos',
+  'recibo-de-aluguel',
+  'recibo-com-logo',
+  'recibo-de-compra-e-venda',
+  'recibo-de-salario',
+  'nota-promissoria',
+  'recibo-de-quitacao'
+]);
+
 const sitemapContent = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>${baseUrl}/</loc>
-    <lastmod>2026-07-04</lastmod>
+    <lastmod>${today}</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>${baseUrl}/gerador-qr-code-pix</loc>
-    <lastmod>2026-07-04</lastmod>
+    <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <priority>0.85</priority>
   </url>
 ${ferramentas.map(slug => `  <url>
     <loc>${baseUrl}/${slug}</loc>
-    <lastmod>2026-07-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <lastmod>${today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>`).join('\n')}
   <url>
     <loc>${baseUrl}/termos-de-uso</loc>
-    <lastmod>2026-07-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <lastmod>${today}</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>${baseUrl}/politica-de-privacidade</loc>
-    <lastmod>2026-07-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <lastmod>${today}</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>${baseUrl}/como-funciona</loc>
-    <lastmod>2026-07-04</lastmod>
+    <lastmod>${today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/faq</loc>
+    <lastmod>${today}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>${baseUrl}/meus-documentos</loc>
-    <lastmod>2026-07-04</lastmod>
+    <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>${baseUrl}/contato</loc>
-    <lastmod>2026-07-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
+    <lastmod>${today}</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>
   <url>
     <loc>${baseUrl}/sobre</loc>
-    <lastmod>2026-10-10</lastmod>
+    <lastmod>${today}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
-${slugs.filter(s => s !== 'recibo-de-pagamento' && s !== 'recibo-adiantamento-salarial').map(slug => `  <url>
+${slugs.filter(s => s !== 'recibo-de-pagamento' && s !== 'recibo-adiantamento-salarial').map(slug => {
+  const priority = slug === 'recibo-simples' ? '1.0' : pillarReceiptSlugs.has(slug) ? '0.9' : '0.6';
+  const freq = slug === 'recibo-simples' || pillarReceiptSlugs.has(slug) ? 'weekly' : 'monthly';
+  return `  <url>
     <loc>${baseUrl}/${slug}</loc>
-    <lastmod>2026-07-04</lastmod>
+    <lastmod>${today}</lastmod>
+    <changefreq>${freq}</changefreq>
+    <priority>${priority}</priority>
+  </url>`;
+}).join('\n')}
+  <url>
+    <loc>${baseUrl}/contratos</loc>
+    <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.9</priority>
+  </url>
+${contractSlugs.map(slug => `  <url>
+    <loc>${baseUrl}/${slug}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
   </url>`).join('\n')}
   <url>
     <loc>${baseUrl}/blog</loc>
-    <lastmod>2026-07-04</lastmod>
+    <lastmod>${today}</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
 ${blogSlugs.map(slug => `  <url>
     <loc>${baseUrl}/blog/${slug}</loc>
-    <lastmod>2026-07-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <lastmod>${today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
   </url>`).join('\n')}
 ${blogCategorySlugs.map(slug => `  <url>
     <loc>${baseUrl}/blog/categoria/${slug}</loc>
-    <lastmod>2026-07-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
+    <lastmod>${today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>`).join('\n')}
-
   <url>
     <loc>${baseUrl}/ferramentas</loc>
-    <lastmod>2026-07-04</lastmod>
+    <lastmod>${today}</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>${baseUrl}/modelos</loc>
-    <lastmod>2026-07-04</lastmod>
+    <lastmod>${today}</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
+  </url>
+  <url>
+    <loc>${baseUrl}/declaracoes</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
   </url>
 ${declSlugs.map(slug => `  <url>
     <loc>${baseUrl}/declaracoes/${slug}</loc>
-    <lastmod>2026-07-04</lastmod>
+    <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>`).join('\n')}
-
 </urlset>`;
 
 const publicDir = path.join(__dirname, '../public');
@@ -181,4 +229,4 @@ Sitemap: ${baseUrl}/sitemap.xml`;
 
 fs.writeFileSync(path.join(publicDir, 'robots.txt'), robotsContent);
 
-console.log('Sitemap and robots.txt generated successfully!');
+console.log(`Sitemap (${today}) and robots.txt generated successfully!`);

@@ -15,11 +15,15 @@ import {
   Download,
   PenTool,
   Sparkles,
+  Image as ImageIcon,
+  FileDown,
+  Loader2,
 } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
 import { cn } from "../utils/cn";
 import { generatePixPayload } from "../utils/pix";
 import { saveDocument, getDocumentToPrefill } from "../utils/documentHistory";
+import { generateReceiptDocx } from "../utils/generateDocx";
 import { SignatureModal } from "./SignatureModal";
 
 import { AdSense } from "./AdSense";
@@ -301,6 +305,17 @@ export function ReceiptGenerator({
   const [duasVias, setDuasVias] = useState(false);
   const [isSignatureModalOpen, setIsSignatureModalOpen] = useState(false);
   const [hasAutoFilledIssuer, setHasAutoFilledIssuer] = useState(false);
+  const [isGeneratingDocx, setIsGeneratingDocx] = useState(false);
+  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
+  const [actionStatus, setActionStatus] = useState<{
+    type: "info" | "success" | "error";
+    message: string;
+  } | null>(null);
+  const [cnpjLookupLoading, setCnpjLookupLoading] = useState<{
+    pagador?: boolean;
+    recebedor?: boolean;
+  }>({});
+  const [cepLookupLoading, setCepLookupLoading] = useState(false);
   const isReciboSimples = title.toLowerCase().includes("simples");
 
   const getDocType = () => {
@@ -365,14 +380,40 @@ export function ReceiptGenerator({
         ];
 
   const componentRef = useRef<HTMLDivElement>(null);
+
+  const saveReceiptHistory = () => {
+    try {
+      if (typeof window === "undefined") return;
+      const currentSlug = window.location.pathname.replace(/^\//, "") || "recibo-simples";
+      saveDocument({
+        category: "recibo",
+        modelSlug: currentSlug,
+        title: getDocTitle() || title || "Recibo de Pagamento",
+        formattedDate: new Date().toLocaleDateString("pt-BR"),
+        valor: data.valor,
+        pagador: data.pagadorNome,
+        recebedor: data.recebedorNome,
+        descricao: data.referenteA,
+        url: window.location.pathname,
+        formData: data,
+      });
+    } catch {
+      // Safe catch
+    }
+  };
+
   const handlePrint = useReactToPrint({
     contentRef: componentRef,
     documentTitle: `Recibo_${data.pagadorNome || "Documento"}`,
+    onAfterPrint: () => {
+      saveReceiptHistory();
+    },
     onPrintError: (error) => {
       console.error("Print failed", error);
-      alert(
-        "Não foi possível imprimir. Se você estiver no ambiente de visualização, abra o aplicativo em uma nova aba, ou use o botão de baixar PDF.",
-      );
+      setActionStatus({
+        type: "error",
+        message: "Não foi possível abrir a janela de impressão. Utilize o botão 'Baixar PDF' abaixo.",
+      });
     },
   });
 
@@ -393,10 +434,79 @@ export function ReceiptGenerator({
     return cnpj.format(cleanDoc);
   };
 
+  const lookupCnpjData = async (
+    target: "pagador" | "recebedor",
+    cleanCnpj: string,
+  ) => {
+    try {
+      setCnpjLookupLoading((prev) => ({ ...prev, [target]: true }));
+      const res = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cleanCnpj}`);
+      if (!res.ok) return;
+      const company = await res.json();
+      const companyName = company.razao_social || company.nome_fantasia || "";
+      const companyCity = company.municipio
+        ? company.uf
+          ? `${company.municipio} - ${company.uf}`
+          : company.municipio
+        : "";
+
+      if (companyName) {
+        setData((prev) => ({
+          ...prev,
+          ...(target === "pagador"
+            ? { pagadorNome: prev.pagadorNome.trim() ? prev.pagadorNome : companyName }
+            : {
+                recebedorNome: prev.recebedorNome.trim() ? prev.recebedorNome : companyName,
+                cidade: prev.cidade.trim() ? prev.cidade : companyCity,
+              }),
+        }));
+        setActionStatus({
+          type: "success",
+          message: `CNPJ localizado: ${companyName}`,
+        });
+      }
+    } catch {
+      // Silently ignore network errors on optional CNPJ autocomplete
+    } finally {
+      setCnpjLookupLoading((prev) => ({ ...prev, [target]: false }));
+    }
+  };
+
+  const lookupCepData = async (cleanCep: string, target: "aluguel" | "devedor") => {
+    try {
+      setCepLookupLoading(true);
+      const res = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
+      if (!res.ok) return;
+      const addr = await res.json();
+      if (addr.erro) return;
+      setData((prev) => ({
+        ...prev,
+        ...(target === "aluguel"
+          ? {
+              aluguelEndereco: addr.logradouro || prev.aluguelEndereco,
+              aluguelBairro: addr.bairro || prev.aluguelBairro,
+              aluguelCidade: addr.localidade || prev.aluguelCidade,
+              aluguelUf: addr.uf || prev.aluguelUf,
+            }
+          : {
+              devedorEndereco: addr.logradouro || prev.devedorEndereco,
+              devedorBairro: addr.bairro || prev.devedorBairro,
+              devedorCidade: addr.localidade || prev.devedorCidade,
+              devedorUf: addr.uf || prev.devedorUf,
+            }),
+      }));
+    } catch {
+      // Silently ignore optional CEP autocomplete failure
+    } finally {
+      setCepLookupLoading(false);
+    }
+  };
+
   const handleDocumentChange = (
     field: "pagadorDocumento" | "recebedorDocumento" | "avalistaDocumento",
     value: string,
   ) => {
+    const cleanDoc = value.replace(/\D/g, "");
     const formatted = formatDocument(value);
     setData((prev) => ({ ...prev, [field]: formatted }));
 
@@ -408,6 +518,16 @@ export function ReceiptGenerator({
         delete newErrors[field];
         return newErrors;
       });
+      if (
+        cleanDoc.length === 14 &&
+        cnpj.isValid(cleanDoc) &&
+        (field === "pagadorDocumento" || field === "recebedorDocumento")
+      ) {
+        lookupCnpjData(
+          field === "pagadorDocumento" ? "pagador" : "recebedor",
+          cleanDoc,
+        );
+      }
     }
   };
 
@@ -521,12 +641,12 @@ export function ReceiptGenerator({
       newErrors.valor = "Informe o valor do recibo";
     }
     if (!data.pagadorNome?.trim()) {
-      newErrors.pagadorNome = "Informe o nome de quem pagou";
+      newErrors.pagadorNome = "Informe o nome do pagador";
     }
     if (!data.recebedorNome?.trim()) {
-      newErrors.recebedorNome = "Informe o nome de quem recebeu";
+      newErrors.recebedorNome = "Informe o nome do recebedor";
     }
-    if (!data.referenteA?.trim()) {
+    if (docType !== "aluguel" && !data.referenteA?.trim()) {
       newErrors.referenteA = "Informe o motivo do pagamento";
     }
     if (!data.cidade?.trim()) {
@@ -621,11 +741,123 @@ export function ReceiptGenerator({
     }
   };
 
+  const generateImageBlob = async () => {
+    if (!componentRef.current) return null;
+    try {
+      const html2canvasModule = await import("html2canvas-pro");
+      const html2canvas = html2canvasModule.default;
+
+      const originalWidth = componentRef.current.style.width;
+      const originalMaxWidth = componentRef.current.style.maxWidth;
+      componentRef.current.style.width = "800px";
+      componentRef.current.style.maxWidth = "800px";
+
+      const canvas = await html2canvas(componentRef.current, {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        backgroundColor: "#ffffff",
+        windowWidth: 800,
+      });
+
+      componentRef.current.style.width = originalWidth;
+      componentRef.current.style.maxWidth = originalMaxWidth;
+
+      return await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob((blob) => resolve(blob), "image/png"),
+      );
+    } catch (error) {
+      console.error("Error generating PNG:", error);
+      return null;
+    }
+  };
+
+  const handleDownloadImage = async () => {
+    try {
+      setIsGeneratingImage(true);
+      setActionStatus(null);
+      const blob = await generateImageBlob();
+      if (blob) {
+        saveReceiptHistory();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Recibo_${data.pagadorNome || "Documento"}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        setActionStatus({
+          type: "success",
+          message: "Imagem PNG salva com sucesso! Ideal para anexar no WhatsApp.",
+        });
+      } else {
+        setActionStatus({
+          type: "error",
+          message: "Não foi possível gerar a imagem PNG. Tente novamente.",
+        });
+      }
+    } finally {
+      setIsGeneratingImage(false);
+    }
+  };
+
+  const handleDownloadDocx = async () => {
+    try {
+      setIsGeneratingDocx(true);
+      setActionStatus(null);
+      if (data.valor && data.pagadorNome) {
+        saveReceiptHistory();
+      }
+      const aluguelEnderecoCompleto =
+        docType === "aluguel"
+          ? `${data.aluguelEndereco || "______________________"}, ${data.aluguelNumero || "___"}${data.aluguelComplemento ? ` - ${data.aluguelComplemento}` : ""} - ${data.aluguelBairro || "______________"} - ${data.aluguelCidade || "______________"}/${data.aluguelUf || "__"} - CEP: ${data.aluguelCep || "________-___"}${data.aluguelTipo ? ` (${data.aluguelTipo})` : ""}`
+          : undefined;
+
+      await generateReceiptDocx({
+        docTitle: getDocTitle(),
+        docType,
+        numero: data.numero || "001",
+        valorFormatted: formatCurrency(data.valor),
+        valorExtenso: data.valor && data.valor !== "0,00" ? getValorExtenso(data.valor) : "",
+        pagadorNome: data.pagadorNome,
+        pagadorDocumento: data.pagadorDocumento,
+        recebedorNome: data.recebedorNome,
+        recebedorDocumento: data.recebedorDocumento,
+        referenteA: data.referenteA,
+        cidade: data.cidade,
+        dataFormatted: data.data ? formatDate(data.data) : "",
+        formaPagamento: data.formaPagamento,
+        pagamentoDetalhes: data.pagamentoDetalhes,
+        pixTransacaoId: data.pixTransacaoId,
+        chavePix: data.chavePix,
+        observacao: data.observacao,
+        aluguelEnderecoCompleto,
+        aluguelMesRef: data.aluguelMesRef,
+        aluguelAnoRef: data.aluguelAnoRef,
+        fileNameSlug: title,
+      });
+
+      setActionStatus({
+        type: "success",
+        message: "Arquivo Word (.docx) baixado com sucesso!",
+      });
+    } catch (error) {
+      console.error("Error generating DOCX:", error);
+      setActionStatus({
+        type: "error",
+        message: "Não foi possível gerar o arquivo Word. Tente novamente.",
+      });
+    } finally {
+      setIsGeneratingDocx(false);
+    }
+  };
+
   const handleWhatsApp = async () => {
     const formattedDate = data.data ? formatDate(data.data) : "";
     const text = `*${getDocTitle()} - R$ ${formatCurrency(data.valor)}*\n\nRecebi(emos) de *${data.pagadorNome}*${data.pagadorDocumento ? ` (CPF/CNPJ: ${data.pagadorDocumento})` : ""}, a importância de *R$ ${formatCurrency(data.valor)}*.\n\n${docType === "aluguel" ? "Referente ao pagamento do aluguel do imóvel." : `Referente a: ${data.referenteA}.`}\nPagamento efetuado através de: ${data.formaPagamento}${data.pagamentoDetalhes ? ` - ${data.pagamentoDetalhes}` : ""}.\n\n${data.cidade}, ${formattedDate}.\n\nRecebedor: *${data.recebedorNome}*${data.recebedorDocumento ? ` (CPF/CNPJ: ${data.recebedorDocumento})` : ""}\n\n_Gerado gratuitamente em recibogratis.com.br_`;
 
-    // Try to share PDF if supported (mostly mobile)
+    // Share PDF natively on supported mobile browsers
     if (navigator.share) {
       try {
         const blob = await generatePDFBlob();
@@ -637,50 +869,50 @@ export function ReceiptGenerator({
           );
           if (navigator.canShare && navigator.canShare({ files: [file] })) {
             await navigator.share({
-              title: "Recibo",
-              text: text,
+              title: getDocTitle(),
+              text,
               files: [file],
             });
-            return; // Success!
+            return;
           }
         }
       } catch (e) {
         console.error("Error sharing file:", e);
-        // Fallback to text
       }
     }
 
-    // Fallback to text-only WhatsApp link (Desktop)
-    alert(
-      'Aviso: O WhatsApp Web (no computador) não permite enviar arquivos PDF diretamente pelo link. O sistema preencherá apenas o texto. Para enviar o documento, por favor, clique em "Baixar PDF" e anexe o arquivo manualmente na conversa.',
-    );
+    // Desktop non-blocking flow: try copying receipt PNG to clipboard + open WhatsApp Web
+    let copiedPng = false;
+    try {
+      if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+        const imgBlob = await generateImageBlob();
+        if (imgBlob) {
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": imgBlob })]);
+          copiedPng = true;
+        }
+      }
+    } catch {
+      copiedPng = false;
+    }
+
+    setActionStatus({
+      type: "info",
+      message: copiedPng
+        ? "Imagem do recibo copiada! No WhatsApp Web, basta colar (Ctrl+V) junto com o texto."
+        : "WhatsApp aberto com o resumo do recibo! Se quiser enviar o arquivo visual, clique em 'Baixar PNG' ou 'Baixar PDF'.",
+    });
+
     const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
-    window.open(whatsappUrl, "_blank");
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
   };
 
   const handleDownloadPDF = async () => {
     try {
       setIsGeneratingPDF(true);
+      setActionStatus(null);
       const blob = await generatePDFBlob();
       if (blob) {
-        // Automatically save to local document history
-        try {
-          const currentSlug = typeof window !== 'undefined' ? window.location.pathname.replace(/^\//, '') || 'recibo-simples' : 'recibo-simples';
-          saveDocument({
-            category: 'recibo',
-            modelSlug: currentSlug,
-            title: getDocTitle() || title || 'Recibo de Pagamento',
-            formattedDate: new Date().toLocaleDateString('pt-BR'),
-            valor: data.valor,
-            pagador: data.pagadorNome,
-            recebedor: data.recebedorNome,
-            descricao: data.referenteA,
-            url: window.location.pathname,
-            formData: data,
-          });
-        } catch (e) {
-          // Safe catch
-        }
+        saveReceiptHistory();
 
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -690,12 +922,22 @@ export function ReceiptGenerator({
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
+        setActionStatus({
+          type: "success",
+          message: "PDF gerado e salvo no seu dispositivo e em Meus Documentos.",
+        });
       } else {
-        alert("Não foi possível gerar o PDF. Tente novamente.");
+        setActionStatus({
+          type: "error",
+          message: "Não foi possível gerar o PDF. Tente novamente.",
+        });
       }
     } catch (error) {
       console.error("Error downloading PDF:", error);
-      alert("Ocorreu um erro ao gerar o PDF.");
+      setActionStatus({
+        type: "error",
+        message: "Ocorreu um erro ao gerar o PDF.",
+      });
     } finally {
       setIsGeneratingPDF(false);
     }
@@ -1254,26 +1496,121 @@ export function ReceiptGenerator({
           {singlePageMode ? (
             <div className="space-y-5">
               {/* Header */}
-              <div className="mb-4 pb-4 border-b border-gray-100 flex items-center justify-between">
+              <div className="mb-4 pb-4 border-b border-gray-100 flex items-center justify-between gap-3">
                 <div>
                   <h2 className="text-xl sm:text-2xl font-black text-gray-900 flex items-center gap-2">
                     <FileText className="text-emerald-700 w-6 h-6" />
                     Preenchimento Rápido
                   </h2>
                   <p className="text-gray-500 text-xs sm:text-sm mt-0.5">
-                    Digite os dados e gere o PDF na hora (sem etapas)
+                    Preencha em 1 tela e baixe na hora em PDF, Word (.docx) ou PNG
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1 px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-full">
-                  <Sparkles className="w-3.5 h-3.5" /> 100% Grátis
+                <span className="inline-flex items-center gap-1 px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-full shrink-0 whitespace-nowrap">
+                  <Sparkles className="w-3.5 h-3.5" /> Sem Marca d&apos;Água
                 </span>
               </div>
 
-              {/* Linha 1: Valor e Forma de Pagamento */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
+              {hasAutoFilledIssuer && (
+                <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-xl p-3 flex items-center justify-between text-xs sm:text-sm">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>
+                      <strong>Dados do recebedor salvos</strong> carregados automaticamente neste navegador.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      localStorage.removeItem("receiptIssuerData");
+                      setHasAutoFilledIssuer(false);
+                      setData((prev) => ({
+                        ...prev,
+                        recebedorNome: "",
+                        recebedorDocumento: "",
+                        chavePix: "",
+                        logo: "",
+                      }));
+                    }}
+                    className="text-emerald-700 hover:text-red-600 underline font-semibold ml-2 shrink-0 cursor-pointer"
+                  >
+                    Limpar
+                  </button>
+                </div>
+              )}
+
+              {/* Logotipo quando aplicável */}
+              {!isSemLogo && (
+                <div className="p-3.5 bg-gray-50 border border-gray-200 rounded-xl">
+                  <label className="block text-xs font-bold text-gray-800 mb-2">
+                    Logotipo da Empresa ou Profissional (Opcional)
+                  </label>
+                  <div className="flex items-center gap-3">
+                    {data.logo && (
+                      <div className="relative w-12 h-12 rounded-lg border border-gray-200 overflow-hidden bg-white flex-shrink-0">
+                        <img
+                          src={data.logo}
+                          alt="Logo"
+                          className="w-full h-full object-contain"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setData((prev) => ({ ...prev, logo: "" }))}
+                          aria-label="Remover logotipo"
+                          className="absolute top-0 right-0 bg-red-600 text-white w-4 h-4 flex items-center justify-center text-[10px] rounded-bl-md cursor-pointer"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    )}
+                    <label className="flex-1 cursor-pointer">
+                      <div className="w-full px-3 py-2.5 border border-dashed border-gray-300 rounded-xl hover:border-emerald-500 hover:bg-emerald-50 transition-all flex items-center justify-center gap-2 text-xs font-semibold text-gray-700 bg-white">
+                        <Upload className="w-4 h-4 text-emerald-700" />
+                        <span>{data.logo ? "Trocar imagem do logo" : "Enviar logotipo (PNG, JPG ou WebP)"}</span>
+                      </div>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            const reader = new FileReader();
+                            reader.onloadend = () => {
+                              setData((prev) => ({
+                                ...prev,
+                                logo: reader.result as string,
+                              }));
+                            };
+                            reader.readAsDataURL(file);
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
+                </div>
+              )}
+
+              {/* Linha 1: Número, Valor e Forma de Pagamento */}
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                <div className="sm:col-span-3">
+                  <label htmlFor="numero-single" className="block text-sm font-bold text-gray-900 mb-1">
+                    Nº Recibo
+                  </label>
+                  <input
+                    id="numero-single"
+                    type="text"
+                    name="numero"
+                    value={data.numero}
+                    onChange={handleChange}
+                    placeholder="001"
+                    className="w-full px-3 py-3 text-base font-bold tabular-nums border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all bg-white"
+                  />
+                </div>
+
+                <div className="sm:col-span-5">
                   <label htmlFor="valor-single" className="block text-sm font-bold text-gray-900 mb-1">
-                    Valor do Recibo (R$) <span className="text-red-500">*</span>
+                    Valor (R$) <span className="text-red-500">*</span>
                   </label>
                   <CurrencyInput
                     id="valor-single"
@@ -1284,7 +1621,7 @@ export function ReceiptGenerator({
                     groupSeparator="."
                     prefix="R$ "
                     className={cn(
-                      "w-full px-4 py-3 text-lg font-bold text-emerald-950 border rounded-xl focus:ring-2 outline-none transition-all bg-emerald-50/40",
+                      "w-full px-3.5 py-3 text-lg font-bold tabular-nums text-emerald-950 border rounded-xl focus:ring-2 outline-none transition-all bg-emerald-50/40",
                       errors.valor ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-500 focus:border-emerald-500"
                     )}
                     onValueChange={(val) => {
@@ -1301,9 +1638,9 @@ export function ReceiptGenerator({
                   {errors.valor && <p className="text-red-500 text-xs mt-1">{errors.valor}</p>}
                 </div>
 
-                <div>
+                <div className="sm:col-span-4">
                   <label htmlFor="formaPagamento-single" className="block text-sm font-bold text-gray-900 mb-1">
-                    Forma de Pagamento
+                    Pagamento
                   </label>
                   <select
                     id="formaPagamento-single"
@@ -1313,11 +1650,11 @@ export function ReceiptGenerator({
                       handleChange(e);
                       setData((prev) => ({ ...prev, pagamentoDetalhes: "" }));
                     }}
-                    className="w-full px-4 py-3 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all bg-white"
+                    className="w-full px-3 py-3 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all bg-white"
                   >
                     <option value="Dinheiro">Dinheiro</option>
                     <option value="PIX">PIX</option>
-                    <option value="Transferência">Transferência / Depósito</option>
+                    <option value="Transferência">Transferência / TED</option>
                     <option value="Cartão de Crédito">Cartão de Crédito</option>
                     <option value="Cartão de Débito">Cartão de Débito</option>
                     <option value="Cheque">Cheque</option>
@@ -1325,12 +1662,14 @@ export function ReceiptGenerator({
                 </div>
               </div>
 
-              {/* Bloco Pix se selecionado */}
-              {data.formaPagamento === "PIX" && (
+              {/* Bloco Pix se selecionado ou modelo PIX */}
+              {(data.formaPagamento === "PIX" || docType === "pix") && (
                 <div className="p-3.5 bg-emerald-50/80 border border-emerald-200 rounded-xl space-y-3">
-                  <div className="flex items-center gap-2 text-emerald-900 font-bold text-xs">
-                    <QrCode className="w-4 h-4 text-emerald-700" />
-                    <span>Cobrança via QR Code Pix no Recibo (Opcional)</span>
+                  <div className="flex items-center justify-between gap-2 text-emerald-900 font-bold text-xs">
+                    <div className="flex items-center gap-2">
+                      <QrCode className="w-4 h-4 text-emerald-700" />
+                      <span>Cobrança via QR Code Pix no Recibo (Opcional)</span>
+                    </div>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
@@ -1343,6 +1682,7 @@ export function ReceiptGenerator({
                           setData((prev) => ({ ...prev, chavePix: val, pagamentoDetalhes: val }));
                         }}
                         placeholder="Chave Pix (CPF, celular, e-mail...)"
+                        aria-label="Chave Pix do Recebedor"
                         className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 bg-white"
                       />
                     </div>
@@ -1352,11 +1692,53 @@ export function ReceiptGenerator({
                         name="pixTransacaoId"
                         value={data.pixTransacaoId || ""}
                         onChange={handleChange}
-                        placeholder="ID / Autenticação (opcional)"
+                        placeholder="ID da Transação / EndToEnd (opcional)"
+                        aria-label="ID da Transação PIX"
                         className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 bg-white"
                       />
                     </div>
                   </div>
+                  <label className="flex items-center gap-2 text-xs font-semibold text-gray-800 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={data.incluirQrCodePix !== false}
+                      onChange={(e) =>
+                        setData((prev) => ({ ...prev, incluirQrCodePix: e.target.checked }))
+                      }
+                      className="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500 border-gray-300 cursor-pointer"
+                    />
+                    <span>Exibir QR Code PIX oficial do Banco Central no recibo</span>
+                  </label>
+                </div>
+              )}
+
+              {/* Detalhes para Transferência / Cartão / Cheque */}
+              {(data.formaPagamento.includes("Transferência") ||
+                data.formaPagamento.includes("Cartão") ||
+                data.formaPagamento === "Cheque") && (
+                <div>
+                  <label htmlFor="pagamentoDetalhes-single" className="block text-xs font-bold text-gray-800 mb-1">
+                    {data.formaPagamento.includes("Transferência")
+                      ? "Banco, Agência e Conta (Opcional)"
+                      : data.formaPagamento.includes("Cartão")
+                        ? "Bandeira e/ou 4 últimos dígitos (Opcional)"
+                        : "Número do Cheque / Banco (Opcional)"}
+                  </label>
+                  <input
+                    id="pagamentoDetalhes-single"
+                    type="text"
+                    name="pagamentoDetalhes"
+                    value={data.pagamentoDetalhes || ""}
+                    onChange={handleChange}
+                    placeholder={
+                      data.formaPagamento.includes("Transferência")
+                        ? "Ex: Banco Itaú, Ag 1234, Cc 12345-6"
+                        : data.formaPagamento.includes("Cartão")
+                          ? "Ex: Visa final 1234"
+                          : "Ex: Cheque nº 000001 Banco Bradesco"
+                    }
+                    className="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none bg-white"
+                  />
                 </div>
               )}
 
@@ -1364,7 +1746,7 @@ export function ReceiptGenerator({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="pagadorNome-single" className="block text-sm font-bold text-gray-900 mb-1">
-                    Quem pagou? (Pagador) <span className="text-red-500">*</span>
+                    {getPagadorLabel()} <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="pagadorNome-single"
@@ -1372,7 +1754,7 @@ export function ReceiptGenerator({
                     name="pagadorNome"
                     value={data.pagadorNome}
                     onChange={handleChange}
-                    placeholder="Nome completo ou empresa"
+                    placeholder="Nome completo ou Razão Social"
                     className={cn(
                       "w-full px-4 py-2.5 text-base border rounded-xl focus:ring-2 outline-none transition-all",
                       errors.pagadorNome ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-500 focus:border-emerald-500"
@@ -1382,18 +1764,27 @@ export function ReceiptGenerator({
                 </div>
 
                 <div>
-                  <label htmlFor="pagadorDocumento-single" className="block text-sm font-bold text-gray-900 mb-1">
-                    CPF ou CNPJ de quem pagou
+                  <label htmlFor="pagadorDocumento-single" className="block text-sm font-bold text-gray-900 mb-1 flex items-center justify-between">
+                    <span>CPF ou CNPJ</span>
+                    {cnpjLookupLoading.pagador && (
+                      <span className="text-[11px] font-medium text-emerald-700 inline-flex items-center gap-1">
+                        <Loader2 className="w-3 h-3 animate-spin" /> Buscando CNPJ...
+                      </span>
+                    )}
                   </label>
                   <input
                     id="pagadorDocumento-single"
                     type="text"
                     value={data.pagadorDocumento}
                     onChange={(e) => handleDocumentChange("pagadorDocumento", e.target.value)}
-                    placeholder="000.000.000-00"
+                    placeholder="CPF ou CNPJ (auto-preenche empresa)"
                     maxLength={18}
-                    className="w-full px-4 py-2.5 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
+                    className={cn(
+                      "w-full px-4 py-2.5 text-base tabular-nums border rounded-xl focus:ring-2 outline-none transition-all",
+                      errors.pagadorDocumento ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-500 focus:border-emerald-500"
+                    )}
                   />
+                  {errors.pagadorDocumento && <p className="text-red-500 text-xs mt-1">{errors.pagadorDocumento}</p>}
                 </div>
               </div>
 
@@ -1401,7 +1792,7 @@ export function ReceiptGenerator({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="recebedorNome-single" className="block text-sm font-bold text-gray-900 mb-1">
-                    Quem recebeu? (Recebedor) <span className="text-red-500">*</span>
+                    {getRecebedorLabel()} <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="recebedorNome-single"
@@ -1419,58 +1810,321 @@ export function ReceiptGenerator({
                 </div>
 
                 <div>
-                  <label htmlFor="recebedorDocumento-single" className="block text-sm font-bold text-gray-900 mb-1">
-                    CPF ou CNPJ de quem recebeu
+                  <label htmlFor="recebedorDocumento-single" className="block text-sm font-bold text-gray-900 mb-1 flex items-center justify-between">
+                    <span>CPF ou CNPJ</span>
+                    {cnpjLookupLoading.recebedor && (
+                      <span className="text-[11px] font-medium text-emerald-700 inline-flex items-center gap-1">
+                        <Loader2 className="w-3 h-3 animate-spin" /> Buscando CNPJ...
+                      </span>
+                    )}
                   </label>
                   <input
                     id="recebedorDocumento-single"
                     type="text"
                     value={data.recebedorDocumento}
                     onChange={(e) => handleDocumentChange("recebedorDocumento", e.target.value)}
-                    placeholder="000.000.000-00"
+                    placeholder="CPF ou CNPJ (auto-preenche empresa)"
                     maxLength={18}
-                    className="w-full px-4 py-2.5 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all"
+                    className={cn(
+                      "w-full px-4 py-2.5 text-base tabular-nums border rounded-xl focus:ring-2 outline-none transition-all",
+                      errors.recebedorDocumento ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-500 focus:border-emerald-500"
+                    )}
                   />
+                  {errors.recebedorDocumento && <p className="text-red-500 text-xs mt-1">{errors.recebedorDocumento}</p>}
                 </div>
               </div>
 
-              {/* Referente a */}
-              <div>
-                <label htmlFor="referenteA-single" className="block text-sm font-bold text-gray-900 mb-1">
-                  Referente a quê? (Descrição do Pagamento) <span className="text-red-500">*</span>
-                </label>
-                <textarea
-                  id="referenteA-single"
-                  name="referenteA"
-                  value={data.referenteA}
-                  onChange={handleChange}
-                  rows={2}
-                  placeholder="Ex: Pagamento referente a serviços prestados"
-                  className={cn(
-                    "w-full px-4 py-2.5 text-base border rounded-xl focus:ring-2 outline-none transition-all resize-none",
-                    errors.referenteA ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-500 focus:border-emerald-500"
-                  )}
-                />
-                {errors.referenteA && <p className="text-red-500 text-xs mt-1">{errors.referenteA}</p>}
-                <div className="flex flex-wrap gap-1.5 mt-2">
-                  {[
-                    "Prestação de serviços",
-                    "Venda de item usado",
-                    "Diária de mão de obra",
-                    "Sinal de negócio",
-                    "Acerto de contas",
-                  ].map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setData((prev) => ({ ...prev, referenteA: `Pagamento referente a ${preset.toLowerCase()}` }))}
-                      className="text-xs px-2.5 py-1 bg-gray-100 hover:bg-emerald-50 hover:text-emerald-800 text-gray-700 rounded-lg transition-colors cursor-pointer border border-gray-200"
-                    >
-                      + {preset}
-                    </button>
-                  ))}
+              {/* Campos Específicos por Modelo em Single Page Mode */}
+              {docType === "aluguel" ? (
+                <div className="p-4 bg-gray-50 border border-gray-200 rounded-xl space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider">
+                      Dados do Imóvel e Competência
+                    </h3>
+                    {cepLookupLoading && (
+                      <span className="text-xs text-emerald-700 inline-flex items-center gap-1 font-medium">
+                        <Loader2 className="w-3 h-3 animate-spin" /> Buscando CEP...
+                      </span>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label htmlFor="aluguelMesRef-single" className="block text-xs font-bold text-gray-700 mb-1">
+                        Mês Referência
+                      </label>
+                      <select
+                        id="aluguelMesRef-single"
+                        name="aluguelMesRef"
+                        value={data.aluguelMesRef}
+                        onChange={handleChange}
+                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white"
+                      >
+                        {[
+                          "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+                          "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
+                        ].map((mes) => (
+                          <option key={mes} value={mes}>{mes}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="aluguelAnoRef-single" className="block text-xs font-bold text-gray-700 mb-1">
+                        Ano
+                      </label>
+                      <input
+                        id="aluguelAnoRef-single"
+                        name="aluguelAnoRef"
+                        value={data.aluguelAnoRef}
+                        onChange={handleChange}
+                        maxLength={4}
+                        className="w-full px-3 py-2 text-sm tabular-nums border border-gray-300 rounded-lg bg-white"
+                      />
+                    </div>
+                    <div className="col-span-2 sm:col-span-1">
+                      <label htmlFor="aluguelTipo-single" className="block text-xs font-bold text-gray-700 mb-1">
+                        Tipo do Imóvel
+                      </label>
+                      <input
+                        id="aluguelTipo-single"
+                        name="aluguelTipo"
+                        value={data.aluguelTipo}
+                        onChange={handleChange}
+                        placeholder="Casa, Apto, Sala..."
+                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div className="sm:col-span-4">
+                      <label htmlFor="aluguelCep-single" className="block text-xs font-bold text-gray-700 mb-1">
+                        CEP (auto-preenche)
+                      </label>
+                      <input
+                        id="aluguelCep-single"
+                        name="aluguelCep"
+                        value={data.aluguelCep}
+                        onChange={(e) => {
+                          handleChange(e);
+                          const clean = e.target.value.replace(/\D/g, "");
+                          if (clean.length === 8) lookupCepData(clean, "aluguel");
+                        }}
+                        placeholder="00000-000"
+                        maxLength={9}
+                        className="w-full px-3 py-2 text-sm tabular-nums border border-gray-300 rounded-lg bg-white"
+                      />
+                    </div>
+                    <div className="sm:col-span-6">
+                      <label htmlFor="aluguelEndereco-single" className="block text-xs font-bold text-gray-700 mb-1">
+                        Logradouro / Rua
+                      </label>
+                      <input
+                        id="aluguelEndereco-single"
+                        name="aluguelEndereco"
+                        value={data.aluguelEndereco}
+                        onChange={handleChange}
+                        placeholder="Rua, Avenida..."
+                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label htmlFor="aluguelNumero-single" className="block text-xs font-bold text-gray-700 mb-1">
+                        Nº
+                      </label>
+                      <input
+                        id="aluguelNumero-single"
+                        name="aluguelNumero"
+                        value={data.aluguelNumero}
+                        onChange={handleChange}
+                        placeholder="123"
+                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white"
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                    <div className="sm:col-span-4">
+                      <input
+                        name="aluguelBairro"
+                        value={data.aluguelBairro}
+                        onChange={handleChange}
+                        placeholder="Bairro"
+                        aria-label="Bairro do imóvel"
+                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white"
+                      />
+                    </div>
+                    <div className="sm:col-span-4">
+                      <input
+                        name="aluguelCidade"
+                        value={data.aluguelCidade}
+                        onChange={handleChange}
+                        placeholder="Cidade do imóvel"
+                        aria-label="Cidade do imóvel"
+                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <input
+                        name="aluguelUf"
+                        value={data.aluguelUf}
+                        onChange={handleChange}
+                        placeholder="UF"
+                        maxLength={2}
+                        aria-label="UF do imóvel"
+                        className="w-full px-3 py-2 text-sm uppercase border border-gray-300 rounded-lg bg-white"
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <input
+                        name="aluguelComplemento"
+                        value={data.aluguelComplemento}
+                        onChange={handleChange}
+                        placeholder="Apto/Sala"
+                        aria-label="Complemento do imóvel"
+                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <input
+                      name="observacao"
+                      value={data.observacao}
+                      onChange={handleChange}
+                      placeholder="Observações (ex: inclui condomínio R$ 300,00 e IPTU R$ 80,00)"
+                      aria-label="Observações do aluguel"
+                      className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white"
+                    />
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <>
+                  {docType === "cuidador" && (
+                    <div className="p-4 bg-gray-50 border border-gray-200 rounded-xl space-y-3">
+                      <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider">
+                        Detalhes do Atendimento (Cuidador)
+                      </h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input
+                          name="cuidadorPaciente"
+                          value={data.cuidadorPaciente}
+                          onChange={handleChange}
+                          placeholder="Nome do Paciente / Idoso"
+                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white sm:col-span-2"
+                        />
+                        <div>
+                          <label className="block text-[11px] font-bold text-gray-600 mb-1">Data Inicial</label>
+                          <input
+                            type="date"
+                            name="cuidadorDataInicio"
+                            value={data.cuidadorDataInicio}
+                            onChange={handleChange}
+                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold text-gray-600 mb-1">Data Final</label>
+                          <input
+                            type="date"
+                            name="cuidadorDataFim"
+                            value={data.cuidadorDataFim}
+                            onChange={handleChange}
+                            className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white"
+                          />
+                        </div>
+                        <input
+                          name="cuidadorPlantoes"
+                          value={data.cuidadorPlantoes}
+                          onChange={handleChange}
+                          placeholder="Qtd. plantões/diárias (ex: 5 plantões)"
+                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white"
+                        />
+                        <input
+                          name="cuidadorTransporte"
+                          value={data.cuidadorTransporte}
+                          onChange={handleChange}
+                          placeholder="Auxílio transporte (opcional)"
+                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {docType === "pintor" && (
+                    <div className="p-4 bg-gray-50 border border-gray-200 rounded-xl space-y-3">
+                      <h3 className="text-xs font-bold text-gray-900 uppercase tracking-wider">
+                        Detalhes do Serviço de Pintura
+                      </h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input
+                          name="pinturaEndereco"
+                          value={data.pinturaEndereco}
+                          onChange={handleChange}
+                          placeholder="Endereço do imóvel pintado"
+                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white sm:col-span-2"
+                        />
+                        <input
+                          name="pinturaAmbientes"
+                          value={data.pinturaAmbientes}
+                          onChange={handleChange}
+                          placeholder="Ambientes (Ex: Sala, Quarto, Fachada)"
+                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white"
+                        />
+                        <input
+                          name="pinturaTipo"
+                          value={data.pinturaTipo}
+                          onChange={handleChange}
+                          placeholder="Tipo (Ex: Acrílica, Textura, Massa)"
+                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Referente a */}
+                  <div>
+                    <label htmlFor="referenteA-single" className="block text-sm font-bold text-gray-900 mb-1">
+                      Referente a quê? (Descrição do Pagamento) <span className="text-red-500">*</span>
+                    </label>
+                    <textarea
+                      id="referenteA-single"
+                      name="referenteA"
+                      value={data.referenteA}
+                      onChange={handleChange}
+                      onFocus={(e) => {
+                        if (
+                          e.target.value === defaultReferenteA ||
+                          e.target.value.includes("[descreva o motivo do pagamento]")
+                        ) {
+                          setData((prev) => ({ ...prev, referenteA: "" }));
+                        }
+                      }}
+                      rows={2}
+                      placeholder="Ex: Pagamento referente a serviços prestados"
+                      className={cn(
+                        "w-full px-4 py-2.5 text-base border rounded-xl focus:ring-2 outline-none transition-all resize-none",
+                        errors.referenteA ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-500 focus:border-emerald-500"
+                      )}
+                    />
+                    {errors.referenteA && <p className="text-red-500 text-xs mt-1">{errors.referenteA}</p>}
+                    <div className="flex flex-wrap gap-1.5 mt-2">
+                      {[
+                        "Prestação de serviços",
+                        "Venda de item usado",
+                        "Diária de mão de obra",
+                        "Sinal de negócio",
+                        "Acerto de contas",
+                      ].map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setData((prev) => ({ ...prev, referenteA: `Pagamento referente a ${preset.toLowerCase()}` }))}
+                          className="text-xs px-2.5 py-1 bg-gray-100 hover:bg-emerald-50 hover:text-emerald-800 text-gray-700 rounded-lg transition-colors cursor-pointer border border-gray-200"
+                        >
+                          + {preset}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
 
               {/* Cidade e Data */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1529,6 +2183,22 @@ export function ReceiptGenerator({
                 </button>
               </div>
 
+              {actionStatus && (
+                <div
+                  role="status"
+                  className={cn(
+                    "p-3 rounded-xl text-xs sm:text-sm font-medium border",
+                    actionStatus.type === "success"
+                      ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+                      : actionStatus.type === "error"
+                        ? "bg-red-50 border-red-200 text-red-900"
+                        : "bg-blue-50 border-blue-200 text-blue-900"
+                  )}
+                >
+                  {actionStatus.message}
+                </div>
+              )}
+
               {/* Botões de Ação Imediata */}
               <div className="pt-2 space-y-3">
                 <button
@@ -1538,13 +2208,13 @@ export function ReceiptGenerator({
                       handlePrint();
                     }
                   }}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-extrabold py-4 px-6 rounded-2xl flex items-center justify-center gap-3 transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 text-lg cursor-pointer"
+                  className="w-full bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white font-extrabold py-4 px-6 rounded-2xl flex items-center justify-center gap-3 transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 text-lg cursor-pointer whitespace-nowrap"
                 >
-                  <Printer className="w-6 h-6" />
-                  <span>Imprimir / Gerar PDF Agora</span>
+                  <Printer className="w-6 h-6 shrink-0" />
+                  <span>Imprimir / Salvar PDF</span>
                 </button>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   <button
                     type="button"
                     onClick={() => {
@@ -1553,10 +2223,35 @@ export function ReceiptGenerator({
                       }
                     }}
                     disabled={isGeneratingPDF}
-                    className="w-full bg-teal-600 hover:bg-teal-700 active:bg-teal-800 text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-sm text-sm cursor-pointer disabled:opacity-50"
+                    className="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-3 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-sm text-xs sm:text-sm cursor-pointer disabled:opacity-50 whitespace-nowrap"
                   >
-                    <Download className="w-4 h-4" />
+                    <Download className="w-4 h-4 shrink-0" />
                     <span>{isGeneratingPDF ? "Gerando..." : "Baixar PDF"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleDownloadDocx}
+                    disabled={isGeneratingDocx}
+                    className="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-sm text-xs sm:text-sm cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                    title="Baixe preenchido ou em branco para editar no Word"
+                  >
+                    <FileDown className="w-4 h-4 shrink-0" />
+                    <span>{isGeneratingDocx ? "Gerando..." : "Word (.docx)"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (validateSinglePage()) {
+                        handleDownloadImage();
+                      }
+                    }}
+                    disabled={isGeneratingImage}
+                    className="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-sm text-xs sm:text-sm cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                  >
+                    <ImageIcon className="w-4 h-4 shrink-0" />
+                    <span>{isGeneratingImage ? "Gerando..." : "Imagem PNG"}</span>
                   </button>
 
                   <button
@@ -1566,10 +2261,10 @@ export function ReceiptGenerator({
                         handleWhatsApp();
                       }
                     }}
-                    className="w-full bg-[#25D366] hover:bg-[#128C7E] text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-sm text-sm cursor-pointer"
+                    className="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-bold py-3 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-sm text-xs sm:text-sm cursor-pointer whitespace-nowrap"
                   >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>Enviar WhatsApp</span>
+                    <MessageCircle className="w-4 h-4 shrink-0" />
+                    <span>WhatsApp</span>
                   </button>
                 </div>
               </div>
@@ -2916,10 +3611,26 @@ export function ReceiptGenerator({
                   </button>
                 </div>
 
-                <div className="flex flex-col gap-4 max-w-xs mx-auto">
+                {actionStatus && (
+                  <div
+                    role="status"
+                    className={cn(
+                      "p-3 rounded-xl text-xs sm:text-sm font-medium border text-left",
+                      actionStatus.type === "success"
+                        ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+                        : actionStatus.type === "error"
+                          ? "bg-red-50 border-red-200 text-red-900"
+                          : "bg-blue-50 border-blue-200 text-blue-900"
+                    )}
+                  >
+                    {actionStatus.message}
+                  </div>
+                )}
+
+                <div className="flex flex-col gap-3 max-w-xs mx-auto">
                   <button
                     onClick={() => handlePrint()}
-                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 px-6 rounded-xl flex items-center justify-center gap-3 transition-all shadow-lg hover:shadow-xl hover:-translate-y-1 text-lg"
+                    className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-4 px-6 rounded-xl flex items-center justify-center gap-3 transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 text-lg cursor-pointer"
                   >
                     <Printer className="w-6 h-6" />
                     Imprimir
@@ -2928,17 +3639,37 @@ export function ReceiptGenerator({
                   <button
                     onClick={handleDownloadPDF}
                     disabled={isGeneratingPDF}
-                    className={`w-full ${isGeneratingPDF ? "bg-teal-400 cursor-not-allowed" : "bg-teal-600 hover:bg-teal-700"} text-white font-bold py-4 px-6 rounded-xl flex items-center justify-center gap-3 transition-all shadow-lg hover:shadow-xl hover:-translate-y-1 text-lg`}
+                    className={`w-full ${isGeneratingPDF ? "bg-teal-400 cursor-not-allowed" : "bg-teal-700 hover:bg-teal-800"} text-white font-bold py-3.5 px-6 rounded-xl flex items-center justify-center gap-3 transition-all shadow-md text-base cursor-pointer`}
                   >
-                    <Download className="w-6 h-6" />
+                    <Download className="w-5 h-5" />
                     {isGeneratingPDF ? "Gerando..." : "Baixar PDF"}
                   </button>
 
                   <button
-                    onClick={handleWhatsApp}
-                    className="w-full bg-[#25D366] hover:bg-[#128C7E] text-white font-bold py-4 px-6 rounded-xl flex items-center justify-center gap-3 transition-all shadow-lg hover:shadow-xl hover:-translate-y-1 text-lg"
+                    type="button"
+                    onClick={handleDownloadDocx}
+                    disabled={isGeneratingDocx}
+                    className="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3.5 px-6 rounded-xl flex items-center justify-center gap-3 transition-all shadow-md text-base cursor-pointer disabled:opacity-50"
                   >
-                    <MessageCircle className="w-6 h-6" />
+                    <FileDown className="w-5 h-5" />
+                    {isGeneratingDocx ? "Gerando..." : "Baixar Word (.docx)"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleDownloadImage}
+                    disabled={isGeneratingImage}
+                    className="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3.5 px-6 rounded-xl flex items-center justify-center gap-3 transition-all shadow-md text-base cursor-pointer disabled:opacity-50"
+                  >
+                    <ImageIcon className="w-5 h-5" />
+                    {isGeneratingImage ? "Gerando..." : "Baixar Imagem PNG"}
+                  </button>
+
+                  <button
+                    onClick={handleWhatsApp}
+                    className="w-full bg-[#16A34A] hover:bg-[#15803D] text-white font-bold py-3.5 px-6 rounded-xl flex items-center justify-center gap-3 transition-all shadow-md text-base cursor-pointer"
+                  >
+                    <MessageCircle className="w-5 h-5" />
                     Enviar por WhatsApp
                   </button>
                 </div>
@@ -2947,7 +3678,7 @@ export function ReceiptGenerator({
           </div>
 
           {/* Navigation Buttons */}
-          {currentStep < 4 && (
+          {currentStep < steps.length - 1 && (
             <div className="flex items-center justify-between mt-8 pt-6 border-t border-gray-100">
               <button
                 onClick={prevStep}
@@ -2964,7 +3695,7 @@ export function ReceiptGenerator({
               </button>
               <button
                 onClick={nextStep}
-                className="flex items-center gap-2 bg-gray-900 hover:bg-black text-white px-8 py-3 rounded-xl font-medium transition-all shadow-sm hover:shadow-md"
+                className="flex items-center gap-2 bg-gray-900 hover:bg-black text-white px-8 py-3 rounded-xl font-medium transition-all shadow-sm hover:shadow-md cursor-pointer"
               >
                 Próximo
                 <ChevronRight className="w-5 h-5" />
@@ -3069,7 +3800,7 @@ export function ReceiptGenerator({
                         </p>
                       </div>
                       <div className="w-1/4 flex justify-end">
-                        <span className="text-xl font-bold text-black bg-gray-100 px-4 py-2 rounded border-2 border-black whitespace-nowrap">
+                        <span className="text-xl font-bold tabular-nums text-black bg-gray-100 px-4 py-2 rounded border-2 border-black whitespace-nowrap">
                           VALOR: R$ {formatCurrency(data.valor)}
                         </span>
                       </div>
@@ -3186,7 +3917,7 @@ export function ReceiptGenerator({
                             </p>
                           </div>
                           <div className="w-1/4 flex justify-end">
-                            <span className="text-xl font-bold text-black bg-gray-100 px-4 py-2 rounded border-2 border-black whitespace-nowrap">
+                            <span className="text-xl font-bold tabular-nums text-black bg-gray-100 px-4 py-2 rounded border-2 border-black whitespace-nowrap">
                               VALOR: R$ {formatCurrency(data.valor)}
                             </span>
                           </div>

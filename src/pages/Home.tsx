@@ -139,7 +139,7 @@ const comparisonItems = [
   },
   {
     feature: 'Ferramentas Financeiras Extras Integradas',
-    reciboGratis: '10 Ferramentas Gratuitas',
+    reciboGratis: '15 Ferramentas Gratuitas',
     outrosSites: 'Nenhuma',
     softwaresPagos: 'Apenas módulos contratados'
   }
@@ -233,22 +233,6 @@ export function Home() {
 
     return list;
   }, [searchQuery, selectedCategory]);
-
-  const websiteSchema = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "Recibo Grátis",
-    "url": "https://recibogratis.com.br",
-    "description": "Gerador de recibos online grátis. Emita comprovantes de pagamento, prestação de serviços, aluguel, MEI e autônomos em PDF e Word na hora.",
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": {
-        "@type": "EntryPoint",
-        "urlTemplate": "https://recibogratis.com.br/modelos?busca={search_term_string}"
-      },
-      "query-input": "required name=search_term_string"
-    }
-  };
 
   const softwareSchema = {
     "@context": "https://schema.org",
@@ -438,8 +422,7 @@ export function Home() {
         schema={JSON.stringify({ 
           "@context": "https://schema.org", 
           "@graph": [
-            { ...websiteSchema, "@context": undefined }, 
-            { ...homeBreadcrumbSchema, "@context": undefined },
+            { ...homeBreadcrumbSchema, "@context": undefined }, 
             { ...softwareSchema, "@context": undefined },
             { ...homeItemListSchema, "@context": undefined },
             { ...howToSchema, "@context": undefined },
@@ -893,7 +876,7 @@ export function Home() {
               to="/ferramentas" 
               className="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800 font-bold text-sm self-start md:self-auto py-2"
             >
-              <span>Ver todas as 10 ferramentas</span>
+              <span>Ver todas as 15 ferramentas</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -923,6 +906,31 @@ export function Home() {
                 </div>
               </Link>
             ))}
+          </div>
+          <div className="mt-10 bg-white border border-gray-200 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+            <div>
+              <h3 className="font-bold text-gray-900 text-base mb-1">
+                Também precisa de Contratos Simples ou Declarações Prontas?
+              </h3>
+              <p className="text-sm text-gray-600">
+                Preencha gratuitamente <Link to="/contratos" className="text-emerald-700 font-bold hover:underline">Pequenos Contratos de 1 Página</Link> ou modelos como a <Link to="/declaracoes/declaracao-de-residencia" className="text-emerald-700 font-bold hover:underline">Declaração de Residência</Link> em PDF.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2.5 shrink-0">
+              <Link
+                to="/contratos"
+                className="inline-flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-colors"
+              >
+                <span>Ver Contratos</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/declaracoes"
+                className="inline-flex items-center gap-1.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition-colors"
+              >
+                <span>Ver Declarações</span>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -990,7 +998,7 @@ export function Home() {
               className="inline-flex items-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-8 py-3.5 rounded-xl shadow-md transition-all min-h-[48px]"
             >
               <Zap className="w-5 h-5 text-emerald-200" />
-              <span>Experimentar o Gerador Completo</span>
+              <span>Gerar Recibo de Pagamento Online Grátis</span>
             </Link>
           </div>
 

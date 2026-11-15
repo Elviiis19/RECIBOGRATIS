@@ -2,6 +2,64 @@ import { BlogPost } from "./blogTypes";
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: 'como-fazer-recibo-de-pagamento-online-gratis',
+    title: 'Como Fazer Recibo de Pagamento Online Grátis em PDF e Word (Modelo Pronto)',
+    category: 'burocracia-descomplicada',
+    seoTitle: 'Como Fazer Recibo de Pagamento Online Grátis em PDF e Word',
+    seoDescription: 'Aprenda como preencher um recibo de pagamento online grátis com validade jurídica. Baixe na hora em PDF ou Word sem marca d\'água e sem cadastro.',
+    intro: {
+      acordo: 'Seja ao contratar um autônomo, fechar uma venda particular ou acertar um aluguel, entregar ou exigir um recibo de pagamento é a única forma simples de provar que a dívida foi quitada.',
+      promessa: 'Você não precisa comprar talão de papelaria nem pagar assinatura de software para emitir um documento profissional e válido pela lei brasileira.',
+      previa: 'Neste guia direto ao ponto, você aprende o que o Código Civil exige no recibo de pagamento, um modelo pronto para copiar e como gerar o seu em PDF ou Word em segundos.'
+    },
+    sections: [
+      {
+        h2: 'O que não pode faltar em um recibo de pagamento válido',
+        content: `
+          <p>Pelos artigos 319 e 320 do Código Civil Brasileiro, um <a href="/recibo-simples" class="text-emerald-700 font-semibold hover:underline">recibo de pagamento</a> tem força jurídica imediata sempre que identifica quem pagou, quem recebeu e o que exatamente está sendo quitado:</p>
+          <ul class="list-disc pl-5 my-4 space-y-2">
+            <li><strong>Valor numérico e por extenso:</strong> evita rasuras ou divergências depois da assinatura.</li>
+            <li><strong>Dados completos do pagador e do recebedor:</strong> nome completo ou Razão Social e CPF ou CNPJ.</li>
+            <li><strong>Descrição objetiva ("Referente a"):</strong> detalhe o serviço executado, o produto entregue ou o mês de competência.</li>
+            <li><strong>Forma de pagamento e data:</strong> informe se a quitação foi em PIX, dinheiro, cartão ou transferência, com cidade e data.</li>
+            <li><strong>Assinatura de quem recebeu:</strong> elemento que formaliza a quitação plena e impede cobrança duplicada.</li>
+          </ul>
+          <p class="mt-4">Se preferir preencher na hora sem risco de errar o texto jurídico ou o valor por extenso, utilize nosso <a href="/recibo-simples" class="text-emerald-700 font-semibold hover:underline">gerador de recibo de pagamento online grátis</a> diretamente no navegador.</p>
+        `,
+        hasAd: true
+      },
+      {
+        h2: 'Recibo de pagamento simples ou comprovante de PIX: qual a diferença?',
+        content: `
+          <p>Um erro muito comum é achar que o comprovante bancário do PIX substitui o <strong>recibo de pagamento</strong>. O extrato do banco prova apenas que houve transferência de dinheiro entre contas, mas não descreve o motivo do acerto nem declara quitação.</p>
+          <p class="mt-4">Com um <a href="/recibo-simples" class="text-emerald-700 font-semibold hover:underline">modelo de recibo de pagamento em PDF e Word</a>, as duas partes ficam protegidas contra cobranças indevidas, e você ainda pode incluir o QR Code PIX diretamente no documento.</p>
+        `,
+        hasCta: {
+          text: 'Emita agora sem cadastro e sem marca d\'água:',
+          link: '/recibo-simples',
+          ctaLabel: 'Gerar Recibo de Pagamento Grátis →'
+        }
+      },
+      {
+        h2: 'Como baixar o recibo de pagamento em PDF, Word (.docx) ou PNG',
+        content: `
+          <p>Ao acessar a ferramenta de <a href="/recibo-simples" class="text-emerald-700 font-semibold hover:underline">recibo de pagamento simples</a> do Recibo Grátis, você visualiza a prévia A4 em tempo real enquanto digita. No final, basta escolher entre baixar em PDF pronto para imprimir, exportar em Word (.docx) editável ou salvar como imagem PNG para enviar no WhatsApp — tudo 100% gratuito e sem marca d'água.</p>
+        `
+      }
+    ],
+    conclusion: 'Guardar e emitir recibos de pagamento organizados protege seu dinheiro e simplifica o controle financeiro mensal. Use nosso gerador gratuito sempre que realizar um serviço, venda ou quitação.',
+    faqs: [
+      {
+        question: 'Qual a diferença entre recibo simples e recibo de pagamento?',
+        answer: 'Nenhuma na prática jurídica. Ambos são instrumentos de quitação previstos no Código Civil e cumprem exatamente o mesmo papel legal de comprovar que o valor foi pago.'
+      },
+      {
+        question: 'O recibo de pagamento precisa ser reconhecido em cartório?',
+        answer: 'Não é obrigatório para transações comuns. A assinatura simples física ou eletrônica de quem recebeu já garante validade legal em todo o Brasil.'
+      }
+    ]
+  },
+  {
     slug: 'como-fazer-uma-declaracao-de-residencia-aceita-em-qualquer-lugar',
     title: 'Como Fazer uma Declaração de Residência Aceita em Qualquer Lugar (e Fugir da Burocracia)',
     category: 'burocracia-descomplicada',

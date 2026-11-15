@@ -21,6 +21,9 @@ export function AdSense({
   const insRef = useRef<HTMLModElement>(null);
   const isRequestedRef = useRef(false);
 
+  const INVALID_SLOTS = ['1234567890', '0987654321', '9876543210', ''];
+  const effectiveSlot = slot && !INVALID_SLOTS.includes(slot) ? slot : '9970959984';
+
   useEffect(() => {
     // Evita chamadas duplicadas no React 18 e previne erros em nós já preenchidos
     if (isRequestedRef.current) return;
@@ -46,7 +49,7 @@ export function AdSense({
     // Pequeno delay para garantir montagem correta no DOM após renderização do React
     const timer = setTimeout(loadAd, 150);
     return () => clearTimeout(timer);
-  }, [slot]);
+  }, [effectiveSlot]);
 
   return (
     <div 
@@ -64,7 +67,7 @@ export function AdSense({
           className="adsbygoogle"
           style={{ display: 'block', minWidth: '250px', width: '100%', textAlign: 'center' }}
           data-ad-client="ca-pub-4064231456386943"
-          data-ad-slot={slot || '9970959984'}
+          data-ad-slot={effectiveSlot}
           data-ad-format={format}
           {...(responsive ? { 'data-full-width-responsive': 'true' } : {})}
           {...(layoutKey ? { 'data-ad-layout-key': layoutKey } : {})}

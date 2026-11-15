@@ -68,7 +68,7 @@ export function AllModels() {
     model.shortDescription.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const popularModelIds = ['simples', 'pagamento', 'servicos'];
+  const popularModelIds = ['simples', 'recibo-pix', 'servicos', 'aluguel', 'recibo-com-logo', 'quitacao'];
   const popularModels = receiptModels.filter(model => popularModelIds.includes(model.id)).sort((a, b) => popularModelIds.indexOf(a.id) - popularModelIds.indexOf(b.id));
 
   return (

@@ -9,8 +9,6 @@ import { receiptModels } from '../data/receiptModels';
 import { getSavedDocuments } from '../utils/documentHistory';
 import { CookieBanner } from './CookieBanner';
 import { SearchPalette } from './SearchPalette';
-import { LateralAdsKeeper } from './LateralAdsKeeper';
-import { AdsKeeper } from './AdsKeeper';
 
 export function Layout() {
   const location = useLocation();
@@ -19,9 +17,6 @@ export function Layout() {
   const [docCount, setDocCount] = useState(0);
   const [openMobileCategory, setOpenMobileCategory] = useState<string | null>('Básicos');
   const currentYear = new Date().getFullYear().toString();
-  const isHomePage = location.pathname === '/';
-  const isReceiptPage = location.pathname.startsWith('/recibo') || receiptModels.some(m => '/' + m.slug === location.pathname);
-  const showAdsKeeper = !isHomePage && !isReceiptPage;
 
   // Listen for local storage document updates
   useEffect(() => {
@@ -162,8 +157,15 @@ export function Layout() {
                 </div>
 
                 <Link 
+                  to="/contratos" 
+                  className="text-sm font-bold text-emerald-50 hover:text-white transition-colors whitespace-nowrap"
+                >
+                  Contratos
+                </Link>
+
+                <Link 
                   to="/declaracoes" 
-                  className="text-sm font-bold text-emerald-50 hover:text-white transition-colors"
+                  className="text-sm font-bold text-emerald-50 hover:text-white transition-colors whitespace-nowrap"
                 >
                   Declarações
                 </Link>
@@ -298,30 +300,13 @@ export function Layout() {
         </div>
       </header>
  
-      {/* Banners Laterais (Skyscrapers) no Desktop - Exclusivo para páginas internas, exceto home e páginas de recibos */}
-      {showAdsKeeper && (
-        <>
-          <LateralAdsKeeper key={`lateral-left-${location.pathname}`} side="left" widgetId="2089546" refreshKey={location.pathname} />
-          <LateralAdsKeeper key={`lateral-right-${location.pathname}`} side="right" widgetId="2090666" refreshKey={location.pathname} />
-        </>
-      )}
-
       <main 
         id="main-content" 
-        className={`flex-grow pb-20 lg:pb-0 focus:outline-none transition-all ${
-          showAdsKeeper ? 'xl:px-20 2xl:px-32' : ''
-        }`} 
+        className="flex-grow pb-20 lg:pb-0 focus:outline-none transition-all" 
         tabIndex={-1}
       >
         <Outlet />
       </main>
-
-      {/* Banner Mobile no Rodapé do Conteúdo - Exclusivo para celular em páginas internas (exceto home e páginas de recibos) */}
-      {showAdsKeeper && (
-        <div className="block xl:hidden w-full max-w-lg mx-auto px-4 pb-4 print:hidden">
-          <AdsKeeper key={`mobile-bottom-${location.pathname}`} target="mobile" mobileWidgetId="2089552" className="my-2" refreshKey={location.pathname} />
-        </div>
-      )}
 
       <footer className="bg-emerald-950 border-t border-emerald-900 mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -460,6 +445,21 @@ export function Layout() {
                 <li>
                   <Link to="/contato" className="text-sm text-emerald-100/70 hover:text-white transition-colors">
                     Contato
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/contratos" className="text-sm text-emerald-100/70 hover:text-white transition-colors">
+                    Contratos de 1 Página
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/declaracoes" className="text-sm text-emerald-100/70 hover:text-white transition-colors">
+                    Declarações Prontas
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/declaracoes/declaracao-de-residencia" className="text-sm text-emerald-100/70 hover:text-white transition-colors">
+                    Declaração de Residência
                   </Link>
                 </li>
                 <li>
@@ -759,6 +759,18 @@ export function Layout() {
                   </Link>
 
                   <Link
+                    to="/contratos"
+                    onClick={() => setIsMenuOpen(false)}
+                    className="flex items-center gap-2.5 p-3 rounded-xl bg-gray-50 border border-gray-200 hover:bg-gray-100 transition-colors"
+                  >
+                    <Briefcase className="w-5 h-5 text-emerald-700 shrink-0" />
+                    <div className="truncate">
+                      <span className="font-bold text-sm text-gray-900 block truncate">Contratos</span>
+                      <span className="text-[11px] text-gray-500 font-medium">1 Página A4</span>
+                    </div>
+                  </Link>
+
+                  <Link
                     to="/declaracoes"
                     onClick={() => setIsMenuOpen(false)}
                     className="flex items-center gap-2.5 p-3 rounded-xl bg-gray-50 border border-gray-200 hover:bg-gray-100 transition-colors"
@@ -766,7 +778,7 @@ export function Layout() {
                     <FileCheck2 className="w-5 h-5 text-blue-600 shrink-0" />
                     <div className="truncate">
                       <span className="font-bold text-sm text-gray-900 block truncate">Declarações</span>
-                      <span className="text-[11px] text-gray-500 font-medium">Modelos Prontos</span>
+                      <span className="text-[11px] text-gray-500 font-medium">Residência e Mais</span>
                     </div>
                   </Link>
 
@@ -778,7 +790,7 @@ export function Layout() {
                     <Wrench className="w-5 h-5 text-amber-600 shrink-0" />
                     <div className="truncate">
                       <span className="font-bold text-sm text-gray-900 block truncate">Ferramentas</span>
-                      <span className="text-[11px] text-gray-500 font-medium">Calculadoras</span>
+                      <span className="text-[11px] text-gray-500 font-medium">15 Calculadoras</span>
                     </div>
                   </Link>
 
