@@ -21,7 +21,7 @@ while ((match = slugRegex.exec(modelsContent)) !== null) {
 // Read blog slugs
 const blogFilePath = path.join(__dirname, '../src/data/blogPosts.ts');
 const blogContent = fs.readFileSync(blogFilePath, 'utf-8');
-const blogSlugRegex = /slug:\s*['"]([^'"]+)['"]/g;
+const blogSlugRegex = /"?slug"?:\s*['"]([^'"]+)['"]/g;
 const blogSlugs = [];
 while ((match = blogSlugRegex.exec(blogContent)) !== null) {
   if (match[1] !== "financas-pessoais") {
@@ -178,12 +178,6 @@ ${dedupe(blogSlugs).map(slug => `  <url>
     <lastmod>${today}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
-  </url>`).join('\n')}
-${dedupe(blogCategorySlugs).map(slug => `  <url>
-    <loc>${baseUrl}/blog/categoria/${slug}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
   </url>`).join('\n')}
   <url>
     <loc>${baseUrl}/ferramentas</loc>
