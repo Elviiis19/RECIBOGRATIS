@@ -92,115 +92,75 @@ export const receiptModels = [
     title: "Recibo Simples",
     shortDescription:
       "Gere seu recibo simples e de pagamento em segundos em PDF ou baixe o modelo editável em Word (.docx). 100% grátis, sem cadastro e sem marca d'água!",
-    seoTitle: "Recibo Simples | Recibo de Pagamento PDF e Word",
+    seoTitle: "Recibo Simples Online Grátis — PDF e Word Sem Marca d'Água",
     seoDescription:
-      "Gere seu recibo simples ou recibo de pagamento online grátis. Baixe na hora em PDF e Word sem marca d'água e sem cadastro. Válido em todo o Brasil (Arts. 319 e 320 do Código Civil).",
+      "Preencha e baixe seu recibo simples em PDF ou Word, grátis, sem cadastro e sem marca d'água. Valor por extenso automático e prévia em tempo real.",
     keywords:
       "recibo simples, recibo de pagamento, recibo simples online, recibo de pagamento online, modelo de recibo simples, recibo simples sem marca dagua, recibo simples pdf, recibo simples word, recibo simples docx, recibo de pagamento simples para imprimir, recibo simples sem cadastro",
     defaultReferenteA:
       "Pagamento referente a [descreva o motivo do pagamento]",
     icon: "FileText",
     seoContent: {
-      h2: "Para que serve o Recibo Simples e de Pagamento?",
-      p1: "O recibo simples e de pagamento é o comprovante mais seguro do Brasil para atestar que um valor foi pago e recebido. Ele serve para proteger você de cobranças indevidas no futuro, provar acertos financeiros e formalizar transações entre pessoas físicas ou autônomos. Se você pagou por um serviço, comprou um veículo usado ou fez um acerto de contas, o recibo assinado é sua garantia de tranquilidade.",
-      h3: "Quem pode emitir e quem deve assinar?",
-      p2: "Qualquer pessoa física (CPF) ou profissional autônomo sem CNPJ pode emitir um recibo simples. A regra de ouro é: quem recebeu o dinheiro deve assinar o recibo e entregar uma via original a quem pagou. Para compras e serviços do dia a dia, a assinatura simples tem validade jurídica imediata em todo o território nacional, sem precisar de cartório.",
+      h2: "O que é um recibo simples?",
+      p1: "O recibo simples — também chamado de recibo de pagamento — é o documento em que quem recebeu um valor declara, por escrito e com assinatura, que o pagamento foi feito e que aquela dívida está quitada. Ele é o comprovante mais usado no Brasil em transações entre pessoas físicas e autônomos: serviços pontuais, venda de itens usados, diárias, sinais e acertos de contas. Quem paga tem o direito de exigir o recibo no ato do pagamento, conforme os artigos 319 e 320 do Código Civil (Lei 10.406/2002).",
+      h3: "Quem emite, quem assina e qual é a validade?",
+      p2: "Qualquer pessoa física pode emitir um recibo simples, sem precisar de CNPJ ou MEI. Quem assina é sempre quem recebeu o dinheiro, entregando a via assinada a quem pagou. Bem preenchido e assinado, o recibo serve como prova de quitação perante o Procon e a Justiça, inclusive nos Juizados Especiais, e na maioria dos casos dispensa reconhecimento de firma em cartório. Ele não substitui a nota fiscal quando ela é obrigatória — por exemplo, em vendas de empresas ou serviços de MEI para outra empresa. Guarde sua via por pelo menos 5 anos.",
     },
     faqs: [
       {
         question: "O recibo simples tem validade jurídica?",
         answer:
-          "Sim. O recibo simples tem plena validade jurídica no Brasil, respaldado pelos artigos 319 e 320 do Código Civil (Lei 10.406/2002). Ele serve como prova documental idônea e eficaz de quitação de pagamento, desde que contenha os dados das partes (nome e CPF/CNPJ), valor numérico e por extenso, descrição do pagamento, data e assinatura de quem recebeu."
+          "Sim. Com base nos artigos 319 e 320 do Código Civil (Lei 10.406/2002), o recibo bem preenchido e assinado por quem recebeu serve como prova de quitação do pagamento, inclusive perante o Procon e os Juizados Especiais. Para isso, ele precisa identificar as partes (nome e CPF/CNPJ), o valor em números e por extenso, o motivo do pagamento, a cidade, a data e a assinatura do recebedor."
       },
       {
-        question: "Preciso reconhecer firma em cartório no recibo simples?",
+        question: "Preciso reconhecer firma em cartório?",
         answer:
-          "Não é obrigatório. Para a grande maioria das transações do dia a dia (serviços autônomos, diárias, compras de itens usados ou aluguéis), a assinatura simples física ou assinatura eletrônica já é juridicamente válida. O reconhecimento de firma em cartório só é recomendado em transações de valor muito elevado ou quando expressamente exigido em contrato prévio."
+          "Na maioria dos casos, não. Para serviços, diárias, compras entre particulares e acertos do dia a dia, a assinatura de quem recebeu já é suficiente. O reconhecimento de firma só costuma ser pedido em valores muito altos ou quando um contrato anterior exige."
       },
       {
-        question: "Como gerar um recibo simples online sem cadastro?",
+        question: "Como gero o recibo sem fazer cadastro?",
         answer:
-          "Basta preencher os campos do formulário no topo desta página: informe o valor recebido, os dados do pagador, do recebedor e o motivo do pagamento. Conforme você digita, o sistema escreve o valor por extenso automaticamente e monta a prévia em tempo real. Depois, basta clicar em 'Imprimir / Gerar PDF' para salvar no seu celular ou computador. Não precisa criar conta nem fazer login."
+          "É só preencher o formulário no topo desta página: valor, quem pagou, quem recebeu e o motivo do pagamento. A prévia monta em tempo real, com o valor por extenso automático, e você baixa na hora. Não precisa criar conta, fazer login nem informar e-mail, e pode gerar quantos recibos quiser."
       },
       {
-        question: "Posso baixar o modelo de recibo em Word (.docx) ou só em PDF?",
+        question: "Posso baixar em Word ou só em PDF?",
         answer:
-          "Você pode escolher o formato que preferir! Nosso site oferece tanto o gerador interativo online para exportar em PDF pronto e sem marcas d'água quanto o botão de download direto do arquivo em Word (.docx) editável na seção de modelo pronto nesta página. O arquivo .docx pode ser aberto no Microsoft Word, Google Docs ou LibreOffice."
+          "Nos dois, e também em imagem PNG. O PDF sai pronto para imprimir ou enviar no WhatsApp; o Word (.docx) é editável no computador, no Google Docs ou no LibreOffice, útil para guardar um modelo e reaproveitar. Todos os formatos saem limpos, sem marca d'água."
       },
       {
-        question: "Qual a diferença entre recibo simples e recibo de pagamento?",
+        question: "O documento sai com marca d'água ou tem alguma cobrança?",
         answer:
-          "Jurídica e formalmente, são o mesmo documento de quitação regulamentado pelo Código Civil. A diferença é apenas no costume de uso: o termo 'recibo simples' costuma ser mais associado a transações do dia a dia, diárias e autônomos, enquanto 'recibo de pagamento' é amplamente buscado para comprovação salarial, serviços corporativos ou quitação de dívidas. O nosso modelo atende perfeitamente a ambos os casos."
+          "Não. O recibo gerado aqui é 100% grátis, sem marca d'água, sem assinatura paga e sem limite de emissões. O documento final leva apenas os seus dados, como um recibo profissional deve ser."
       },
       {
-        question: "O recibo simples substitui a Nota Fiscal?",
+        question: "Recibo simples e recibo de pagamento são a mesma coisa?",
         answer:
-          "Não. O recibo simples comprova a quitação financeira entre duas pessoas ou empresas, mas não substitui a Nota Fiscal para fins tributários e recolhimento de impostos (ISS, ICMS). Pessoas físicas e autônomos sem CNPJ podem emitir recibo simples normalmente. Já empresas e MEIs (quando vendem para outras pessoas jurídicas) são obrigados por lei a emitir nota fiscal."
+          "Sim, é o mesmo documento de quitação. 'Recibo simples' é o nome mais usado no dia a dia entre pessoas físicas; 'recibo de pagamento' aparece mais em serviços e ambientes de trabalho. Este gerador atende às duas buscas."
       },
       {
-        question: "Quando devo usar recibo de prestação de serviços no lugar do recibo simples?",
+        question: "O recibo simples substitui a nota fiscal?",
         answer:
-          "Recomenda-se usar o Recibo de Prestação de Serviços quando a atividade envolver contratos formais de mão de obra contínua, discriminação detalhada de horas trabalhadas, retenção de impostos (como INSS ou ISS) ou exigência contábil de contratantes corporativos. Para serviços pontuais e avulsos, o recibo simples é suficiente."
+          "Não. O recibo comprova que um valor foi pago e quitado entre as partes, mas não cumpre a obrigação tributária da nota fiscal. Empresas que vendem mercadorias e MEIs que prestam serviço para outra empresa continuam obrigados a emitir nota fiscal. Para pessoa física e autônomo sem essa obrigação, o recibo simples é o documento certo."
       },
       {
-        question: "Como imprimir o recibo simples após preencher?",
+        question: "Precisa ter CNPJ ou MEI para emitir?",
         answer:
-          "Após clicar em 'Imprimir / Gerar PDF', a caixa de diálogo de impressão do seu navegador abrirá automaticamente. Você pode selecionar sua impressora física ou escolher 'Salvar como PDF'. O documento é automaticamente formatado no padrão folha A4 com margens perfeitas, pronto para assinar."
+          "Não. O recibo simples foi feito justamente para pessoa física: basta nome completo, CPF e assinatura de quem recebeu. Quem tem MEI também pode usar para clientes pessoa física, quando a nota fiscal não é exigida."
       },
       {
-        question: "Dá para preencher o recibo à mão depois de imprimir em branco?",
+        question: "Dá para preencher à mão depois de imprimir em branco?",
         answer:
-          "Sim! Você pode baixar o modelo de exemplo em Word (.docx) ou gerar o documento com os campos de identificação em branco para imprimir em papel e preencher com caneta. Ambas as formas — preenchido digitalmente ou manuscrito — possuem a mesma validade jurídica desde que assinadas por quem recebeu o valor."
+          "Dá. Baixe o modelo em Word (.docx) ou gere o documento e imprima para preencher com caneta. Preenchido no computador ou à mão, o recibo tem o mesmo valor, desde que assinado por quem recebeu o pagamento."
       },
       {
-        question: "Precisa ter CNPJ para emitir um recibo simples?",
+        question: "Como emito em duas vias e por quanto tempo guardo o recibo?",
         answer:
-          "Não. O recibo simples é o instrumento perfeito para Pessoas Físicas (CPF). Você não precisa ter empresa, MEI ou registro comercial. Basta informar seu nome completo, CPF e assinar após receber o pagamento."
+          "Ative a opção de 2 vias no gerador ou imprima duas cópias: uma via assinada fica com quem pagou e a outra, com quem recebeu. Guarde a sua via por pelo menos 5 anos, que é o prazo em que uma cobrança ainda pode ser discutida na Justiça."
       },
       {
-        question: "Qual o prazo recomendado para guardar o recibo?",
+        question: "Qual a diferença para o comprovante de Pix do banco?",
         answer:
-          "A recomendação de guarda por pelo menos 5 (cinco) anos fundamenta-se no prazo prescricional quinquenal para cobrança de dívidas previsto no artigo 206, § 5º, inciso I do Código Civil Brasileiro e no artigo 27 do Código de Defesa do Consumidor."
-      },
-      {
-        question: "Posso usar o gerador para vários clientes diferentes?",
-        answer:
-          "Sim, com uso 100% ilimitado e gratuito! Você pode gerar quantos recibos precisar para clientes diferentes, alterando os dados no formulário sem restrições ou limites de emissão diária."
-      },
-      {
-        question: "O recibo emitido online tem marca d'água ou cobrança oculta?",
-        answer:
-          "Não! Diferente de outros sites que exigem assinaturas pagas 'PRO' ou colocam marcas d'água no documento, o Recibo Grátis entrega o documento 100% limpo, profissional, sem marca d'água e sem cobrar nenhum centavo."
-      },
-      {
-        question: "Como adicionar QR Code Pix no recibo simples?",
-        answer:
-          "No nosso gerador, você pode marcar a opção de Chave Pix, digitar sua chave e o sistema cria automaticamente um QR Code dinâmico/estático direto no corpo do recibo. Seu cliente pode apontar a câmera do celular no documento e pagar na hora!"
-      },
-      {
-        question: "O recibo de pagamento gerado online substitui o recibo de papel?",
-        answer:
-          "Sim. O recibo de pagamento gerado online possui exatamente o mesmo valor probatório do recibo em talão de papelaria (Arts. 319 e 320 do Código Civil), desde que contenha identificação das partes, valor, descrição, data e assinatura."
-      },
-      {
-        question: "Como fazer um recibo de pagamento no Word ou PDF sem marca d'água?",
-        answer:
-          "Basta preencher os dados no gerador no topo desta página e escolher se deseja baixar em PDF, Word (.docx) editável ou imagem PNG. Todos os formatos saem 100% limpos e sem marca d'água."
-      },
-      {
-        question: "Qual a diferença entre recibo de pagamento e comprovante de Pix bancário?",
-        answer:
-          "O comprovante do banco prova apenas que o dinheiro saiu de uma conta para outra, mas não especifica o motivo do acordo nem dá quitação contratual. O recibo de pagamento formaliza exatamente o que foi quitado e impede cobranças duplicadas."
-      },
-      {
-        question: "Como emitir recibo de pagamento em duas vias?",
-        answer:
-          "Ao finalizar o preenchimento no gerador acima, basta ativar a opção de imprimir/gerar em 2 vias ou duplicar o arquivo em Word (.docx). Uma via assinada fica com quem pagou e a segunda via serve de controle para quem recebeu."
-      },
-      {
-        question: "Posso usar este recibo de pagamento para serviços, diárias e aluguel?",
-        answer:
-          "Sim. O modelo simples de recibo de pagamento atende serviços pontuais, diárias, compras particulares e acertos. Para aluguéis com condomínio/IPTU ou serviços com detalhamento técnico, você também pode usar nossos geradores dedicados de Aluguel e Prestação de Serviços."
+          "O comprovante do banco prova que o dinheiro saiu de uma conta e entrou em outra, mas não diz o motivo nem dá quitação do acordo. O recibo registra exatamente o que foi pago e encerra a dívida. Se o pagamento foi por Pix, você pode selecionar essa forma de pagamento no gerador e incluir a chave Pix com QR Code no próprio recibo; para um documento específico dessa situação, veja também o nosso recibo Pix."
       }
     ],
   },
