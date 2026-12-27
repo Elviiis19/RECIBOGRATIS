@@ -113,10 +113,10 @@ export function AdsKeeper({
   return (
     <div 
       ref={containerRef}
-      className={`w-full my-4 flex flex-col items-center justify-center overflow-hidden print:hidden ${isUnfilled && !isDev ? 'hidden' : ''} ${className}`}
+      className={`w-full my-4 flex flex-col items-center justify-center overflow-hidden min-h-[140px] print:hidden ${isUnfilled && !isDev ? 'hidden' : ''} ${className}`}
     >
       <span 
-        className={`text-[10px] text-gray-400 uppercase tracking-widest mb-1.5 before:content-[attr(data-ad-label)] ${isFilled || isDev ? 'block' : 'hidden'}`} 
+        className="text-[10px] text-gray-400 uppercase tracking-widest mb-1.5 block before:content-[attr(data-ad-label)]" 
         data-ad-label="- Publicidade -"
       ></span>
 

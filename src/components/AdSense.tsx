@@ -69,7 +69,7 @@ export function AdSense({
           {label}
         </span>
       )}
-      <div className="w-full flex justify-center py-2">
+      <div className="w-full flex justify-center py-2 min-h-[100px] sm:min-h-[250px]">
         <ins
           ref={insRef}
           className="adsbygoogle"
