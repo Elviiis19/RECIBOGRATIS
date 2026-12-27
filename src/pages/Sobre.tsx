@@ -43,7 +43,7 @@ export default function Sobre() {
     <div className="min-h-screen bg-gray-50 pb-20">
       <SEO
         title="Sobre Nós e Compromisso Editorial | Recibo Grátis"
-        description="Conheça a história, a equipe editorial e as diretrizes jurídicas e de privacidade do Recibo Grátis. Mais de 40 modelos auditados conforme a legislação brasileira."
+        description="Conheça a história, a equipe editorial e as diretrizes jurídicas e de privacidade do Recibo Grátis. Mais de 70 modelos auditados conforme a legislação brasileira."
         url="https://recibogratis.com.br/sobre"
         schema={JSON.stringify(aboutSchema)}
       />
@@ -116,7 +116,7 @@ export default function Sobre() {
                 </p>
               </div>
               <p className="text-gray-600 leading-relaxed text-base">
-                Com trajetória dedicada à comunicação informativa, direitos do consumidor e desburocratização de serviços essenciais, Elvis Dias coordena a elaboração de conteúdos, pesquisas de jurisprudência prática e a curadoria dos mais de 40 modelos de recibos, contratos e declarações disponibilizados no site.
+                Com trajetória dedicada à comunicação informativa, direitos do consumidor e desburocratização de serviços essenciais, Elvis Dias coordena a elaboração de conteúdos, pesquisas de jurisprudência prática e a curadoria dos mais de 70 modelos de recibos, contratos e declarações disponibilizados no site.
               </p>
               <p className="text-gray-600 leading-relaxed text-sm">
                 Fundador também das plataformas irmãs <em>Declaração Online</em> e <em>Gera Contrato</em>, tem como foco transformar normas complexas do Direito Civil em soluções práticas, acessíveis e seguras para o trabalhador brasileiro.
@@ -245,7 +245,7 @@ export default function Sobre() {
             className="inline-flex items-center gap-2 px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-2xl text-lg shadow-md hover:shadow-lg transition-all"
           >
             <FileText className="w-5 h-5" />
-            <span>Explorar Todos os 40+ Modelos de Recibo</span>
+            <span>Explorar Todos os 70+ Modelos de Recibo</span>
             <ArrowRight className="w-5 h-5" />
           </Link>
         </div>

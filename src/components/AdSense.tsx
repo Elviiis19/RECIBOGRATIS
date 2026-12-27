@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface AdSenseProps {
   slot?: string;
@@ -20,6 +20,7 @@ export function AdSense({
   const containerRef = useRef<HTMLDivElement>(null);
   const insRef = useRef<HTMLModElement>(null);
   const isRequestedRef = useRef(false);
+  const [isUnfilled, setIsUnfilled] = useState(false);
 
   const INVALID_SLOTS = ['1234567890', '0987654321', '9876543210', ''];
   const effectiveSlot = slot && !INVALID_SLOTS.includes(slot) ? slot : '9970959984';
@@ -48,20 +49,27 @@ export function AdSense({
 
     // Pequeno delay para garantir montagem correta no DOM após renderização do React
     const timer = setTimeout(loadAd, 150);
-    return () => clearTimeout(timer);
+    // Sem anúncio (ex.: cookies recusados): colapsa o espaço em vez de caixa vazia
+    const checkTimer = setTimeout(() => {
+      const status = insElement.getAttribute('data-ad-status');
+      if (status === 'unfilled' || insElement.offsetHeight === 0) {
+        setIsUnfilled(true);
+      }
+    }, 3000);
+    return () => { clearTimeout(timer); clearTimeout(checkTimer); };
   }, [effectiveSlot]);
 
   return (
     <div 
       ref={containerRef}
-      className={`w-full flex flex-col items-center justify-center my-6 overflow-hidden print:hidden ${className}`}
+      className={`w-full flex flex-col items-center justify-center my-6 overflow-hidden print:hidden ${isUnfilled ? 'hidden' : ''} ${className}`}
     >
       {label && (
         <span className="text-[10px] text-gray-400 uppercase tracking-wider mb-1.5 block select-none">
           {label}
         </span>
       )}
-      <div className="w-full flex justify-center bg-gray-50/50 rounded-xl py-2 min-h-[100px] sm:min-h-[250px] border border-gray-100/60">
+      <div className="w-full flex justify-center py-2 min-h-[100px] sm:min-h-[250px]">
         <ins
           ref={insRef}
           className="adsbygoogle"

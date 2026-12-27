@@ -93,7 +93,7 @@ export function Faq() {
         <div className="mt-16 text-center bg-gray-50 rounded-2xl p-8 border border-gray-100">
           <h3 className="text-2xl font-bold text-gray-900 mb-4">Pronto para gerar seu recibo?</h3>
           <p className="text-gray-600 mb-8">
-            Escolha um dos nossos mais de 40 modelos e gere seu comprovante em segundos.
+            Escolha um dos nossos mais de 70 modelos e gere seu comprovante em segundos.
           </p>
           <Link 
             to="/" 
