@@ -323,6 +323,11 @@ async function prerender() {
       }
       cleanAppHtml = cleanAppHtml.replace(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/ig, '');
 
+      // Evita robots duplicado/conflitante: se a página declara robots (ex.: noindex), remove o do template
+      if (/name="robots"/.test(hoistedTags)) {
+        originalHeadContent = originalHeadContent.replace(/<meta[^>]*name="robots"[^>]*>/ig, '');
+      }
+
       html = html.replace(
         /<head>[\s\S]*?<\/head>/i,
         `<head>

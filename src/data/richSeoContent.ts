@@ -82,9 +82,9 @@ export const richSeoData: Record<string, RichSEOContent> = {
     exampleImageTitle: "Exemplo de Recibo de Pagamento",
   },
   simples: {
-    h1: "Recibo Simples e Recibo de Pagamento Online",
+    h1: "Recibo simples online grátis",
     intro:
-      "Gere seu recibo simples e recibo de pagamento online grátis em menos de 1 minuto. Preencha na tela e baixe em PDF pronto para imprimir, ou baixe o modelo editável em Word (.docx). 100% grátis, sem cadastro, sem marca d'água e com validade jurídica garantida em todo o Brasil.",
+      "Preencha os dados, confira a prévia em tempo real e baixe em PDF ou Word — grátis, sem cadastro e sem marca d'água.",
     useCasesTitle:
       "Quando usar o Recibo Simples de Pagamento? Veja as 6 situações mais comuns:",
     useCasesList: [
@@ -97,7 +97,7 @@ export const richSeoData: Record<string, RichSEOContent> = {
     ],
     useCasesConclusion:
       "O recibo simples protege seu dinheiro, evita cobranças em duplicidade e garante tranquilidade para quem paga e para quem recebe.",
-    specificDetailsTitle: "O que deve constar no recibo simples para ter validade legal?",
+    specificDetailsTitle: "Como preencher o recibo simples campo a campo",
     specificDetailsList: [
       "1. Valor em números e por extenso: Escreva a quantia (ex: R$ 150,00) e também por extenso ('cento e cinquenta reais'). Isso impede que o valor seja adulterado após a assinatura.",
       "2. Nome completo e CPF de quem pagou: Identifica claramente quem quitou a dívida, impedindo novas cobranças.",

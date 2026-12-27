@@ -22,6 +22,8 @@ export function AdsKeeper({
   const containerRef = useRef<HTMLDivElement>(null);
   const [isDev, setIsDev] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
+  const [isFilled, setIsFilled] = useState(false);
+  const [isUnfilled, setIsUnfilled] = useState(false);
   const { isMobile, isDesktop, mounted } = useDeviceType();
 
   const finalDesktopId = widgetId || desktopWidgetId;
@@ -90,10 +92,28 @@ export function AdsKeeper({
 
   const activeWidgetId = isMobile ? finalMobileId : finalDesktopId;
 
+  // Só mostra rótulo/espaço quando o widget realmente preenche; senão colapsa
+  useEffect(() => {
+    if (!isVisible) return;
+    let tries = 0;
+    const interval = setInterval(() => {
+      tries += 1;
+      const widget = containerRef.current?.querySelector('[data-type="_mgwidget"]') as HTMLElement | null;
+      if (widget && widget.offsetHeight > 0) {
+        setIsFilled(true);
+        clearInterval(interval);
+      } else if (tries >= 20) {
+        setIsUnfilled(true);
+        clearInterval(interval);
+      }
+    }, 500);
+    return () => clearInterval(interval);
+  }, [isVisible]);
+
   return (
     <div 
       ref={containerRef}
-      className={`w-full my-4 flex flex-col items-center justify-center overflow-hidden min-h-[140px] print:hidden ${className}`}
+      className={`w-full my-4 flex flex-col items-center justify-center overflow-hidden min-h-[140px] print:hidden ${isUnfilled && !isDev ? 'hidden' : ''} ${className}`}
     >
       <span 
         className="text-[10px] text-gray-400 uppercase tracking-widest mb-1.5 block before:content-[attr(data-ad-label)]" 

@@ -3,9 +3,9 @@ import { BlogPost } from "./blogTypes";
 export const blogPosts: BlogPost[] = [
   {
     slug: 'como-fazer-recibo-de-compra-e-venda-de-veiculo',
-    title: 'Como Fazer Recibo de Compra e Venda de Veículo de Forma Segura',
+    title: 'Compra e Venda de Veículo: cuidados contra golpe antes de assinar o recibo',
     category: 'burocracia-descomplicada',
-    seoTitle: 'Como Fazer Recibo de Compra e Venda de Veículo | Guia Prático',
+    seoTitle: 'Compra e venda de veículo: cuidados contra golpe no recibo',
     seoDescription: 'Aprenda como fazer um recibo de compra e venda de veículo de forma segura. Descubra os dados essenciais para proteger comprador e vendedor.',
     intro: {
       acordo: 'Comprar ou vender um carro (ou moto) é um momento de alegria, mas também de muita burocracia. Depois de negociar o valor e fechar o negócio, chega a hora de formalizar a transação.',
@@ -64,9 +64,9 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: 'guia-pratico-como-emitir-recibo-cuidador-de-idoso',
-    title: 'Guia Prático: Como Emitir o Recibo Cuidador de Idoso Todo Mês',
+    title: 'Recibo de Cuidador de Idoso Todo Mês: rotina e cuidados para a família',
     category: 'prestacao-de-servicos',
-    seoTitle: 'Como Emitir Recibo para Cuidador de Idoso | Guia Prático',
+    seoTitle: 'Recibo de cuidador de idoso: rotina mensal da família',
     seoDescription: 'Aprenda como emitir um recibo detalhado e seguro para cuidador de idosos. Fuja dos modelos do Word e garanta a segurança jurídica da sua família.',
     intro: {
       acordo: 'Contratar um profissional para cuidar de um familiar exige muita confiança. No entanto, por mais próxima e amigável que seja a relação, não dá para tratar o pagamento de forma informal.',

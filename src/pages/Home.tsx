@@ -197,11 +197,15 @@ export function Home() {
 
   const handleQuickSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const params = new URLSearchParams();
-    if (quickValue.trim()) params.set('valor', quickValue.trim());
-    if (quickPayer.trim()) params.set('pagador', quickPayer.trim());
-    if (quickReceiver.trim()) params.set('recebedor', quickReceiver.trim());
-    navigate(`/recibo-simples?${params.toString()}`);
+    // Dados do usuário nunca vão na URL: ficam só nesta aba (sessionStorage)
+    try {
+      sessionStorage.setItem('quickReceiptPrefill', JSON.stringify({
+        valor: quickValue.trim(),
+        pagador: quickPayer.trim(),
+        recebedor: quickReceiver.trim(),
+      }));
+    } catch (e) { /* sessionStorage indisponível: segue sem prefill */ }
+    navigate('/recibo-simples');
   };
 
   // Filter models
@@ -536,7 +540,7 @@ export function Home() {
               className="bg-emerald-950/40 hover:bg-emerald-950/70 text-white border border-emerald-400/40 px-6 py-3.5 rounded-full transition-all backdrop-blur-md flex items-center justify-center gap-2 w-full sm:w-auto min-h-[48px]"
             >
               <Search className="w-5 h-5 text-emerald-300" />
-              <span>Explorar 40+ Modelos</span>
+              <span>Explorar 70+ Modelos</span>
             </a>
 
             <Link 
@@ -592,7 +596,7 @@ export function Home() {
               to="/modelos" 
               className="inline-flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800 font-bold text-sm self-start sm:self-auto py-1"
             >
-              <span>Ver catálogo completo (40+)</span>
+              <span>Ver catálogo completo (70+)</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

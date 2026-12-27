@@ -57,6 +57,8 @@ while ((match = contractSlugRegex.exec(contractModelsContent)) !== null) {
 }
 
 const baseUrl = 'https://recibogratis.com.br';
+// Remove duplicidades de slug (ex.: declaracao-de-perda-de-documentos aparecia 2x no sitemap)
+const dedupe = (arr) => [...new Set(arr)];
 
 const ferramentas = [
   'gerador-pix-copia-e-cola',
@@ -132,12 +134,6 @@ ${ferramentas.map(slug => `  <url>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>${baseUrl}/meus-documentos</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>${baseUrl}/contato</loc>
     <lastmod>${today}</lastmod>
     <changefreq>yearly</changefreq>
@@ -149,7 +145,7 @@ ${ferramentas.map(slug => `  <url>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
-${slugs.filter(s => s !== 'recibo-de-pagamento' && s !== 'recibo-adiantamento-salarial').map(slug => {
+${dedupe(slugs).filter(s => s !== 'recibo-de-pagamento' && s !== 'recibo-adiantamento-salarial').map(slug => {
   const priority = slug === 'recibo-simples' ? '1.0' : pillarReceiptSlugs.has(slug) ? '0.9' : '0.6';
   const freq = slug === 'recibo-simples' || pillarReceiptSlugs.has(slug) ? 'weekly' : 'monthly';
   return `  <url>
@@ -165,7 +161,7 @@ ${slugs.filter(s => s !== 'recibo-de-pagamento' && s !== 'recibo-adiantamento-sa
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
-${contractSlugs.map(slug => `  <url>
+${dedupe(contractSlugs).map(slug => `  <url>
     <loc>${baseUrl}/${slug}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
@@ -177,13 +173,13 @@ ${contractSlugs.map(slug => `  <url>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
-${blogSlugs.map(slug => `  <url>
+${dedupe(blogSlugs).map(slug => `  <url>
     <loc>${baseUrl}/blog/${slug}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>`).join('\n')}
-${blogCategorySlugs.map(slug => `  <url>
+${dedupe(blogCategorySlugs).map(slug => `  <url>
     <loc>${baseUrl}/blog/categoria/${slug}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>monthly</changefreq>
@@ -207,7 +203,7 @@ ${blogCategorySlugs.map(slug => `  <url>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
-${declSlugs.map(slug => `  <url>
+${dedupe(declSlugs).map(slug => `  <url>
     <loc>${baseUrl}/declaracoes/${slug}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>

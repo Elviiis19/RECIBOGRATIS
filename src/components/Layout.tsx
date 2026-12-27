@@ -149,7 +149,7 @@ export function Layout() {
                       </ul>
                       <div className="mt-2 pt-2 border-t border-gray-100">
                         <Link to="/modelos" className="text-xs font-bold text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50 block py-2 px-3 rounded-xl transition-colors text-center">
-                          Ver Todos os 40+ Modelos de Recibo &rarr;
+                          Ver Todos os 70+ Modelos de Recibo &rarr;
                         </Link>
                       </div>
                     </div>
@@ -309,7 +309,7 @@ export function Layout() {
       </main>
 
       <footer className="bg-emerald-950 border-t border-emerald-900 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-24 lg:pb-12">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
             <div className="lg:col-span-2">
               <Link to="/" className="flex items-center gap-2 text-emerald-400 mb-4">
@@ -754,7 +754,7 @@ export function Layout() {
                     <FileText className="w-5 h-5 text-emerald-600 shrink-0" />
                     <div className="truncate">
                       <span className="font-bold text-sm text-gray-900 block truncate">Todos os Modelos</span>
-                      <span className="text-[11px] text-gray-500 font-medium">40+ Recibos</span>
+                      <span className="text-[11px] text-gray-500 font-medium">70+ Recibos</span>
                     </div>
                   </Link>
 

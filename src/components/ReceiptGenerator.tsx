@@ -106,7 +106,7 @@ export function ReceiptGenerator({
     pagadorDocumento: "",
     recebedorNome: "",
     recebedorDocumento: "",
-    referenteA: defaultReferenteA || (title.toLowerCase().includes("pix") ? "Pagamento referente a [serviço ou produto], quitado integralmente por meio de transferência instantânea via PIX." : ""),
+    referenteA: "",
     cidade: "",
     data: "",
     formaPagamento: title.toLowerCase().includes("pix") ? "PIX" : "Dinheiro",
@@ -198,16 +198,30 @@ export function ReceiptGenerator({
         }));
       } else {
         try {
+          // Prefill da home vem por sessionStorage (nunca pela URL)
+          let prefillData: any = null;
+          const stored = sessionStorage.getItem("quickReceiptPrefill");
+          if (stored) {
+            prefillData = JSON.parse(stored);
+            sessionStorage.removeItem("quickReceiptPrefill");
+          }
+          // Links antigos com dados na URL: usa uma vez e limpa a barra de endereço
           const searchParams = new URLSearchParams(window.location.search);
           const urlValor = searchParams.get("valor");
           const urlPagador = searchParams.get("pagador");
           const urlRecebedor = searchParams.get("recebedor");
           if (urlValor || urlPagador || urlRecebedor) {
+            window.history.replaceState(null, "", window.location.pathname);
+          }
+          const valor = prefillData?.valor || urlValor;
+          const pagador = prefillData?.pagador || urlPagador;
+          const recebedor = prefillData?.recebedor || urlRecebedor;
+          if (valor || pagador || recebedor) {
             setData((prev) => ({
               ...prev,
-              ...(urlValor ? { valor: urlValor } : {}),
-              ...(urlPagador ? { pagadorNome: urlPagador } : {}),
-              ...(urlRecebedor ? { recebedorNome: urlRecebedor } : {}),
+              ...(valor ? { valor } : {}),
+              ...(pagador ? { pagadorNome: pagador } : {}),
+              ...(recebedor ? { recebedorNome: recebedor } : {}),
             }));
           }
         } catch (e) {
@@ -538,6 +552,8 @@ export function ReceiptGenerator({
   ) => {
     const { name, value } = e.target;
     setData((prev) => ({ ...prev, [name]: value }));
+    // Aviso de sucesso some ao editar qualquer campo
+    setActionStatus((prev) => (prev && prev.type === "success" ? null : prev));
     // Clear error when user types
     if (errors[name as keyof ReceiptData]) {
       setErrors((prev) => {
@@ -2097,7 +2113,7 @@ export function ReceiptGenerator({
                         }
                       }}
                       rows={2}
-                      placeholder="Ex: Pagamento referente a serviços prestados"
+                      placeholder={defaultReferenteA || "Ex: Pagamento referente a serviços prestados"}
                       className={cn(
                         "w-full px-4 py-2.5 text-base border rounded-xl focus:ring-2 outline-none transition-all resize-none",
                         errors.referenteA ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-emerald-500 focus:border-emerald-500"
@@ -3469,7 +3485,7 @@ export function ReceiptGenerator({
                         }
                       }}
                       rows={3}
-                      placeholder="Ex: Pagamento de aluguel referente ao mês de Março"
+                      placeholder={defaultReferenteA || "Ex: Pagamento de aluguel referente ao mês de Março"}
                       className={cn(
                         "w-full px-4 py-3 text-lg border rounded-xl focus:ring-2 outline-none transition-all resize-none",
                         errors.referenteA

@@ -206,6 +206,17 @@
       "source": "/blog/como-emitir-recibo-de-aluguel-online",
       "destination": "/recibo-de-aluguel",
       "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.recibogratis.com.br"
+        }
+      ],
+      "destination": "https://recibogratis.com.br/:path*",
+      "permanent": true
     }
   ],
   "rewrites": [
