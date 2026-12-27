@@ -66,6 +66,46 @@
       "source": "/contrato-de-sublocacao-de-imovel-simples",
       "destination": "/contrato-de-sublocacao-simples",
       "permanent": true
+    },
+    {
+      "source": "/blog/modelo-de-recibo-pronto-pare-de-baixar-word",
+      "destination": "/recibo-simples",
+      "permanent": true
+    },
+    {
+      "source": "/blog/recibo-de-pagamento-o-que-e-para-que-serve-como-gerar",
+      "destination": "/recibo-simples",
+      "permanent": true
+    },
+    {
+      "source": "/blog/como-emitir-nota-promissoria-online-gratis",
+      "destination": "/nota-promissoria",
+      "permanent": true
+    },
+    {
+      "source": "/blog/como-fazer-uma-declaracao-de-residencia-aceita-em-qualquer-lugar",
+      "destination": "/declaracoes/declaracao-de-residencia",
+      "permanent": true
+    },
+    {
+      "source": "/blog/como-fazer-recibo-de-pagamento-online-gratis",
+      "destination": "/recibo-simples",
+      "permanent": true
+    },
+    {
+      "source": "/blog/automatize-cobrancas-poder-gerador-recibo-online",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/blog/como-criar-recibo-gratis-e-profissional-para-seus-servicos",
+      "destination": "/recibo-de-prestacao-de-servicos",
+      "permanent": true
+    },
+    {
+      "source": "/blog/como-emitir-recibo-de-aluguel-online",
+      "destination": "/recibo-de-aluguel",
+      "permanent": true
     }
   ],
   "rewrites": [
