@@ -110,7 +110,7 @@ export function ReceiptPage() {
   const dynamicTitle = model.seoTitle || baseTitle;
   const dynamicDesc = model.seoDescription || richData?.intro || `Gere gratuitamente seu ${titleLower} online. Preencha, imprima em PDF ou envie por WhatsApp. Rápido, seguro e grátis.`;
 
-  const heroSubtitle = model.seoDescription || `Gere seu documento de ${titleLower} grátis, preencha online e baixe em PDF na hora. Sem burocracia e sem cadastro.`;
+  const heroSubtitle = (model.id === 'simples' ? richData?.intro : model.seoDescription) || `Gere seu documento de ${titleLower} grátis, preencha online e baixe em PDF na hora. Sem burocracia e sem cadastro.`;
 
   const defaultIntro = `O ${titleLower} é um instrumento contábil fundamental utilizado para comprovar formalmente e legalmente que uma transação, investimento ou serviço financeiro foi pago e quitado. Emitido por quem recebe os fundos em favor do pagador, sua guarda garante segurança patrimonial. Ter um recibo bem estruturado é indispensável para evitar dupla tributação e cobranças indevidas, além de manter o controle rigoroso de fluxo de caixa, garantir a organização contábil da sua empresa e servir como lastro documental para o faturamento mensal.`;
 
@@ -370,16 +370,6 @@ export function ReceiptPage() {
                 <CheckCircle2 className="w-4 h-4 text-emerald-300" />
                 <span>PDF, Word (.docx) e PNG</span>
               </div>
-              {model.id === 'simples' && (
-                <a
-                  href="/modelos/modelo-recibo-simples.docx"
-                  download="modelo-recibo-simples.docx"
-                  className="inline-flex items-center gap-1.5 bg-blue-600/90 hover:bg-blue-600 px-3.5 py-1.5 rounded-full backdrop-blur-sm border border-blue-400/40 text-white font-bold transition-all shadow-sm"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Baixar Modelo Word (.docx)</span>
-                </a>
-              )}
             </div>
           </div>
         </div>
@@ -408,6 +398,18 @@ export function ReceiptPage() {
         </div>
       </section>
 
+      {model.id === 'simples' && (
+        <section className="bg-gray-50 pb-10">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <p className="text-center text-sm text-gray-600 m-0">
+              Seus recibos gerados ficam salvos neste aparelho em{' '}
+              <Link to="/meus-documentos" className="font-bold text-emerald-700 hover:underline">Meus Documentos</Link>
+              {' '}— volte quando precisar, sem cadastro.
+            </p>
+          </div>
+        </section>
+      )}
+
       {/* SEO Content Section */}
       <section className="py-16 md:py-24 bg-white border-t border-gray-100">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -434,7 +436,7 @@ export function ReceiptPage() {
             )}
 
             {/* Seções de Alta Confiança E-E-A-T: Aviso Legal, Erros Comuns e Quando Não Usar */}
-            {guide && (
+            {guide && model.id !== 'simples' && (
               <>
                 {/* Box de Segurança e Aviso Legal */}
                 <article>
@@ -622,6 +624,67 @@ export function ReceiptPage() {
                   <p className="text-center text-xs text-gray-500 mt-3">
                     Arquivo Word 100% editável (.docx), sem vírus e com download direto do nosso próprio domínio.
                   </p>
+                </div>
+              </article>
+            )}
+
+            {/* Quando usar: situações com link para o modelo certo (só recibo simples) */}
+            {model.id === 'simples' && (
+              <article>
+                <h2 className="text-3xl tracking-tight font-bold text-gray-900 mb-6 flex items-center gap-3">
+                  <CheckCircle2 className="w-8 h-8 text-emerald-500 flex-shrink-0" />
+                  Quando usar o recibo simples
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {[
+                    { titulo: 'Venda de bem usado', texto: 'Carro, moto, celular ou móvel vendido entre particulares: o recibo prova que o comprador pagou e o vendedor deu quitação.', link: '/recibo-de-compra-e-venda', ancora: 'Ver recibo de compra e venda' },
+                    { titulo: 'Aluguel direto com o proprietário', texto: 'Para o aluguel mensal, o modelo de aluguel já traz endereço do imóvel, mês de referência e encargos.', link: '/recibo-de-aluguel', ancora: 'Ver recibo de aluguel' },
+                    { titulo: 'Serviço de autônomo ou MEI', texto: 'Pedreiro, pintor, eletricista, freelancer: comprove o pagamento do serviço prestado, com ou sem CNPJ.', link: '/recibo-para-mei', ancora: 'Ver recibo para MEI' },
+                    { titulo: 'Sinal ou adiantamento', texto: 'Recebeu uma entrada para reservar um serviço ou produto? Registre o sinal e o saldo que falta.', link: '/recibo-de-sinal', ancora: 'Ver recibo de sinal' },
+                    { titulo: 'Diária de diarista', texto: 'Faxina, jardinagem ou cuidado de idosos por diária: um recibo por pagamento protege os dois lados.', link: '/recibo-de-diarista', ancora: 'Ver recibo de diarista' },
+                    { titulo: 'Pagamento feito por Pix', texto: 'O comprovante do banco não diz o motivo do pagamento. O recibo Pix junta a quitação com os dados da transferência.', link: '/recibo-pix', ancora: 'Ver recibo Pix com QR Code' },
+                  ].map((card) => (
+                    <div key={card.link} className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 flex flex-col justify-between hover:border-emerald-300 transition-colors">
+                      <div>
+                        <h3 className="text-lg font-bold text-gray-900 mb-2">{card.titulo}</h3>
+                        <p className="text-gray-600 text-sm leading-relaxed mb-4">{card.texto}</p>
+                      </div>
+                      <Link to={card.link} className="text-emerald-700 font-bold text-sm hover:underline inline-flex items-center gap-1">
+                        {card.ancora} <ArrowRight className="w-4 h-4" />
+                      </Link>
+                    </div>
+                  ))}
+                  <div className="bg-amber-50 rounded-2xl border border-amber-200 p-6 sm:col-span-2">
+                    <h3 className="text-lg font-bold text-amber-900 mb-2">Quando o recibo simples não é o documento certo</h3>
+                    <p className="text-amber-900/80 text-sm leading-relaxed m-0">
+                      Salário de funcionário com carteira assinada pede holerite, com INSS e FGTS discriminados. Venda de mercadoria por empresa e serviço de MEI para outra empresa pedem nota fiscal. E se o valor ainda vai ser pago no futuro, o documento é a{' '}
+                      <Link to="/nota-promissoria" className="font-bold text-amber-900 underline">nota promissória</Link>
+                      {' '}— o recibo só entra depois que o dinheiro é recebido.
+                    </p>
+                  </div>
+                </div>
+              </article>
+            )}
+
+            {/* Como gerar em 3 passos (só recibo simples) */}
+            {model.id === 'simples' && (
+              <article>
+                <h2 className="text-3xl tracking-tight font-bold text-gray-900 mb-6 flex items-center gap-3">
+                  <CheckCircle2 className="w-8 h-8 text-emerald-500 flex-shrink-0" />
+                  Como gerar seu recibo em 3 passos
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {[
+                    { n: '1', titulo: 'Preencha os dados', texto: 'Valor, quem pagou, quem recebeu e o motivo do pagamento. O valor por extenso é escrito automaticamente.' },
+                    { n: '2', titulo: 'Confira a prévia', texto: 'Veja o documento montado em tempo real e corrija qualquer dado antes de baixar.' },
+                    { n: '3', titulo: 'Baixe e assine', texto: 'Baixe em PDF, Word ou PNG, ou envie no WhatsApp. Quem recebeu assina e entrega a via a quem pagou.' },
+                  ].map((passo) => (
+                    <div key={passo.n} className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6">
+                      <div className="w-9 h-9 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center mb-3">{passo.n}</div>
+                      <h3 className="text-lg font-bold text-gray-900 mb-2">{passo.titulo}</h3>
+                      <p className="text-gray-600 text-sm leading-relaxed m-0">{passo.texto}</p>
+                    </div>
+                  ))}
                 </div>
               </article>
             )}
@@ -885,7 +948,7 @@ export function ReceiptPage() {
                           <div className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">1</div>
                           <div>
                             <strong className="block text-gray-900 text-lg mb-1">Valor e Data</strong>
-                            <span className="text-gray-600 leading-relaxed block">Informe o valor recebido e a data do pagamento.<br/><span className="text-sm text-gray-500">Exemplo: 150,00 em 10/10/2026</span></span>
+                            <span className="text-gray-600 leading-relaxed block">Informe o valor recebido e a data do pagamento. O valor por extenso é gerado automaticamente — ele é a trava contra adulteração do número depois da assinatura.<br/><span className="text-sm text-gray-500">Exemplo: R$ 150,00 (cento e cinquenta reais), em 10/10/2026.</span></span>
                           </div>
                         </li>
                         <li className="flex items-start gap-4">
@@ -906,7 +969,7 @@ export function ReceiptPage() {
                           <div className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">4</div>
                           <div>
                             <strong className="block text-gray-900 text-lg mb-1">Descrição</strong>
-                            <span className="text-gray-600 leading-relaxed block">Escreva o motivo do pagamento (ex: "referente à prestação de serviço").</span>
+                            <span className="text-gray-600 leading-relaxed block">Descreva exatamente o que foi pago. Evite genéricos como "pagamento de contas": escreva, por exemplo, "referente à pintura da sala e dos quartos" ou "parcela 2 de 5 da compra do celular". Descrição vaga é o erro que mais gera discussão depois.</span>
                           </div>
                         </li>
                         <li className="flex items-start gap-4">
@@ -927,7 +990,7 @@ export function ReceiptPage() {
                           <div className="flex-shrink-0 w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm">7</div>
                           <div>
                             <strong className="block text-gray-900 text-lg mb-1">Assinatura</strong>
-                            <span className="text-gray-600 leading-relaxed block">Recomenda-se imprimir duas vias e colher assinaturas físicas.</span>
+                            <span className="text-gray-600 leading-relaxed block">Quem assina é quem recebeu o dinheiro — sem essa assinatura, o recibo perde a força de prova. Imprima em 2 vias e guarde a sua por pelo menos 5 anos.</span>
                           </div>
                         </li>
                       </>
@@ -992,6 +1055,7 @@ export function ReceiptPage() {
               </div>
             </article>
 
+            {model.id !== 'simples' && (
             <article>
               <h3 className="text-2xl tracking-tight font-bold text-gray-900 mb-6 flex items-center gap-3">
                 <FileText className="w-7 h-7 text-emerald-500 flex-shrink-0" />
@@ -1033,7 +1097,8 @@ export function ReceiptPage() {
               </div>
             </article>
 
-            {richData?.useCasesList && richData.useCasesList.length > 0 && (
+            )}
+            {model.id !== 'simples' && richData?.useCasesList && richData.useCasesList.length > 0 && (
               <article>
                 <h2 className="text-3xl tracking-tight font-bold text-gray-900 mb-6 flex items-center gap-3">
                   <CheckCircle2 className="w-8 h-8 text-emerald-500 flex-shrink-0" />
@@ -1060,6 +1125,7 @@ export function ReceiptPage() {
               </article>
             )}
 
+            {model.id !== 'simples' && (
             <article>
               <h2 className="text-3xl tracking-tight font-bold text-gray-900 mb-6 flex items-center gap-3">
                 <CheckCircle2 className="w-8 h-8 text-emerald-500 flex-shrink-0" />
@@ -1096,6 +1162,7 @@ export function ReceiptPage() {
                 )}
               </div>
             </article>
+            )}
           </div>
 
           <div className="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-3xl p-8 md:p-12 mt-16 text-center shadow-xl shadow-emerald-900/10 relative overflow-hidden">
@@ -1199,7 +1266,7 @@ export function ReceiptPage() {
           )}
 
           {/* Módulo de Alto CPC: Finanças Empresariais, Conta PJ e Maquininhas */}
-          <FinancialTipsB2B />
+          {model.id !== 'simples' && <FinancialTipsB2B />}
 
           {/* E-E-A-T Editorial Review & Author Credentials Badge */}
           <div className="mt-14 bg-white border border-gray-200 rounded-3xl p-6 md:p-8 shadow-sm flex flex-col md:flex-row items-center md:items-start gap-6">
@@ -1212,7 +1279,7 @@ export function ReceiptPage() {
                   <CheckCircle2 className="w-3.5 h-3.5" /> Revisão Editorial Verificada
                 </span>
                 <span className="text-xs text-gray-500">
-                  Atualizado em Novembro de 2026
+                  Atualizado em Dezembro de 2026
                 </span>
               </div>
               <h3 className="text-lg font-bold text-gray-900">
@@ -1223,6 +1290,9 @@ export function ReceiptPage() {
               </p>
               <p className="text-gray-600 text-sm leading-relaxed m-0">
                 Todo o conteúdo explicativo, regras jurídicas e modelos de documentos disponibilizados no <strong>Recibo Grátis</strong> são estruturados e auditados em rigorosa conformidade com o Código Civil Brasileiro (Lei 10.406/2002) e as normativas do Banco Central do Brasil para arranjos de pagamentos instantâneos (PIX).
+              </p>
+              <p className="text-gray-500 text-xs leading-relaxed mt-2 m-0">
+                Conteúdo informativo: não substitui a orientação de um advogado ou contador para o seu caso concreto.
               </p>
             </div>
           </div>
@@ -1235,12 +1305,14 @@ export function ReceiptPage() {
               </p>
             </div>
 
+            {model.id !== 'simples' && (
             <div className="bg-blue-50/50 border border-blue-100 rounded-2xl p-8">
               <h3 className="text-xl font-bold text-blue-900 mb-3">Dica de Gestão Financeira</h3>
               <p className="text-blue-800/80 leading-relaxed text-sm m-0">
                 Para profissionalizar ainda mais suas vendas e serviços, considere utilizar um <strong>software de gestão (ERP)</strong>, abrir uma <strong>conta PJ</strong> sem taxas ou adquirir uma <strong>maquininha de cartão</strong>. A <strong>contabilidade online</strong> e a emissão de <strong>nota fiscal eletrônica</strong> também são passos fundamentais.
               </p>
             </div>
+            )}
           </div>
 
           {/* Cross-linking SEO context */}
@@ -1267,8 +1339,18 @@ export function ReceiptPage() {
           <div className="mt-16 border-t border-gray-100 pt-12">
             <h3 className="text-2xl font-bold text-gray-900 mb-6 text-center">Veja também outros modelos</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {deterministicRelatedModels
-                .slice(2, 6)
+              {(model.id === 'simples'
+                ? [
+                    { id: 'rel-aluguel', slug: 'recibo-de-aluguel', title: 'Recibo de Aluguel', shortDescription: 'Aluguel mensal direto com o proprietário, com encargos.' },
+                    { id: 'rel-mei', slug: 'recibo-para-mei', title: 'Recibo para MEI', shortDescription: 'Para microempreendedor que atende pessoa física.' },
+                    { id: 'rel-pix', slug: 'recibo-pix', title: 'Recibo Pix com QR Code', shortDescription: 'Quitação de pagamento feito por Pix.' },
+                    { id: 'rel-compra-venda', slug: 'recibo-de-compra-e-venda', title: 'Recibo de Compra e Venda', shortDescription: 'Venda de veículo, celular e itens usados.' },
+                    { id: 'rel-sinal', slug: 'recibo-de-sinal', title: 'Recibo de Sinal', shortDescription: 'Entrada ou adiantamento com saldo a quitar.' },
+                    { id: 'rel-diarista', slug: 'recibo-de-diarista', title: 'Recibo de Diarista', shortDescription: 'Pagamento de diária de faxina e serviços domésticos.' },
+                    { id: 'rel-promissoria', slug: 'nota-promissoria', title: 'Nota Promissória', shortDescription: 'Para valor que ainda será pago no futuro.' },
+                    { id: 'rel-extenso', slug: 'valor-por-extenso', title: 'Valor por Extenso', shortDescription: 'Converta qualquer valor para texto por extenso.' },
+                  ]
+                : deterministicRelatedModels.slice(2, 6))
                 .map(relatedModel => (
                   <Link 
                     key={relatedModel.id} 
