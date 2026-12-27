@@ -3,17 +3,6 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "www.recibogratis.com.br"
-        }
-      ],
-      "destination": "https://recibogratis.com.br/:path*",
-      "permanent": true
-    },
-    {
       "source": "/recibo-de-pagamento",
       "destination": "/recibo-simples",
       "permanent": true
@@ -79,6 +68,106 @@
       "permanent": true
     },
     {
+      "source": "/termo-de-prestacao-de-servico",
+      "destination": "/contrato-de-prestacao-de-servicos-simples",
+      "permanent": true
+    },
+    {
+      "source": "/blog/recibo-simples-pedreiro-reformas-modelo",
+      "destination": "/recibo-de-pedreiro",
+      "permanent": true
+    },
+    {
+      "source": "/blog/recibo-de-frete-e-carreto-simples-como-fazer",
+      "destination": "/recibo-de-frete",
+      "permanent": true
+    },
+    {
+      "source": "/blog/recibo-de-aula-particular-reforco-escolar",
+      "destination": "/recibo-de-professor-particular",
+      "permanent": true
+    },
+    {
+      "source": "/blog/recibo-oficina-mecanica-conserto-veiculos",
+      "destination": "/recibo-de-mecanico",
+      "permanent": true
+    },
+    {
+      "source": "/blog/recibo-de-manicure-cabeleireira-salao-de-beleza",
+      "destination": "/recibo-de-estetica-e-manicure",
+      "permanent": true
+    },
+    {
+      "source": "/blog/recibo-de-jardinagem-limpeza-de-terreno",
+      "destination": "/recibo-de-jardinagem",
+      "permanent": true
+    },
+    {
+      "source": "/blog/recibo-de-eletricista-instalacao-e-reparos",
+      "destination": "/recibo-de-eletricista",
+      "permanent": true
+    },
+    {
+      "source": "/blog/recibo-de-encanador-desentupimento-e-reparos",
+      "destination": "/recibo-de-encanador",
+      "permanent": true
+    },
+    {
+      "source": "/blog/recibo-de-fotografo-eventos-e-ensaios",
+      "destination": "/recibo-de-fotografo",
+      "permanent": true
+    },
+    {
+      "source": "/blog/recibo-de-marcenaria-moveis-planejados",
+      "destination": "/recibo-de-marcenaria",
+      "permanent": true
+    },
+    {
+      "source": "/blog/recibo-de-costureira-reparos-e-confeccao",
+      "destination": "/recibo-de-costureira",
+      "permanent": true
+    },
+    {
+      "source": "/blog/recibo-de-montador-de-moveis-servicos-avulsos",
+      "destination": "/recibo-de-montador-de-moveis",
+      "permanent": true
+    },
+    {
+      "source": "/blog/recibo-de-adestrador-e-pet-sitter",
+      "destination": "/recibo-de-adestrador-de-caes",
+      "permanent": true
+    },
+    {
+      "source": "/blog/modelo-de-recibo-simples-preenchido-exemplos",
+      "destination": "/recibo-simples",
+      "permanent": true
+    },
+    {
+      "source": "/blog/recibo-de-quitacao-total-e-irrevogavel-modelo",
+      "destination": "/recibo-de-quitacao",
+      "permanent": true
+    },
+    {
+      "source": "/blog/recibo-de-sinal-compra-e-venda-itens-usados",
+      "destination": "/recibo-de-sinal",
+      "permanent": true
+    },
+    {
+      "source": "/blog/recibo-simples-para-mei-cliente-pessoa-fisica",
+      "destination": "/recibo-para-mei",
+      "permanent": true
+    },
+    {
+      "source": "/blog/diferenca-recibo-simples-e-recibo-de-pagamento",
+      "destination": "/recibo-simples",
+      "permanent": true
+    },
+    {
+      "source": "/blog/recibo-simples-em-branco-para-imprimir-vale-a-pena",
+      "destination": "/recibo-simples",
+      "permanent": true
+    },
+    {
       "source": "/blog/modelo-de-recibo-pronto-pare-de-baixar-word",
       "destination": "/recibo-simples",
       "permanent": true
@@ -89,8 +178,8 @@
       "permanent": true
     },
     {
-      "source": "/blog/como-emitir-nota-promissoria-online-gratis",
-      "destination": "/nota-promissoria",
+      "source": "/blog/como-fazer-recibo-de-pagamento-online-gratis",
+      "destination": "/recibo-simples",
       "permanent": true
     },
     {
@@ -99,8 +188,8 @@
       "permanent": true
     },
     {
-      "source": "/blog/como-fazer-recibo-de-pagamento-online-gratis",
-      "destination": "/recibo-simples",
+      "source": "/blog/como-emitir-nota-promissoria-online-gratis",
+      "destination": "/nota-promissoria",
       "permanent": true
     },
     {
@@ -116,6 +205,17 @@
     {
       "source": "/blog/como-emitir-recibo-de-aluguel-online",
       "destination": "/recibo-de-aluguel",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.recibogratis.com.br"
+        }
+      ],
+      "destination": "https://recibogratis.com.br/:path*",
       "permanent": true
     }
   ],

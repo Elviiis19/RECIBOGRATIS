@@ -209,20 +209,11 @@ export const declarationModels = [
     keywords: ["declaração de não vínculo", "sem vínculo empregatício", "modelo não vínculo"]
   },
   {
-    id: "perda-documentos",
-    slug: "declaracao-de-perda-de-documentos",
-    title: "Declaração de Perda de Documentos",
-    shortDescription: "Documento particular para atestar perda, extravio ou roubo de documentos antes da emissão de segunda via.",
-    seoTitle: "Declaração de Perda ou Extravio de Documentos (PDF)",
-    seoDescription: "Faça sua declaração de extravio ou perda de documentos (RG, CNH, CPF). Modelo rápido e prático.",
-    keywords: ["declaração de perda", "extravio de documentos", "declaração de extravio", "perda de rg"]
-  },
-  {
     id: "vida-residencia",
     slug: "declaracao-de-vida-e-residencia",
     title: "Declaração de Prova de Vida",
     shortDescription: "Declare estar vivo e residente no endereço atual, muito solicitada por órgãos de previdência e bancos.",
-    seoTitle: "Declaração de Prova de Vida e Residência | PDF Pronto",
+    seoTitle: "Declaração de Prova de Vida (INSS e Banco) | PDF Pronto",
     seoDescription: "Modelo de declaração de vida e residência para INSS e bancos. Preencha e baixe em PDF.",
     keywords: ["prova de vida", "declaração de vida", "declaração inss", "fé de vida"]
   },

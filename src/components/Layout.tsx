@@ -62,7 +62,7 @@ export function Layout() {
   // Group models by category for the drawer and footer
   const categories = {
     'Básicos': ['simples', 'recibo-pix', 'recibo-com-logo', 'quitacao', 'sinal'],
-    'Profissionais': ['servicos', 'honorarios', 'mei', 'arquiteto', 'engenheiro', 'corretor', 'termo-de-prestacao-de-servico', 'prestacao-de-servico-com-logo', 'prestacao-com-garantia-e-logo'],
+    'Profissionais': ['servicos', 'honorarios', 'mei', 'arquiteto', 'engenheiro', 'corretor', 'prestacao-de-servico-com-logo', 'prestacao-com-garantia-e-logo'],
     'Saúde & Bem-estar': ['dentista', 'psicologo', 'fisioterapeuta', 'nutricionista', 'estetica'],
     'Serviços Domésticos': ['diarista', 'baba', 'cuidador', 'jardinagem'],
     'Manutenção & Obras': ['pedreiro', 'pintor', 'eletricista', 'encanador', 'mecanico', 'informatica'],

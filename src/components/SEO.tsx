@@ -8,10 +8,11 @@ interface SEOProps {
   schema?: string;
   url?: string;
   image?: string;
+  robots?: string;
   noindex?: boolean;
 }
 
-export function SEO({ title, description, keywords, schema, url, image, noindex }: SEOProps) {
+export function SEO({ title, description, keywords, schema, url, image, robots, noindex }: SEOProps) {
   let pathname = '';
   try {
     const location = useLocation();
@@ -50,7 +51,7 @@ export function SEO({ title, description, keywords, schema, url, image, noindex 
     <>
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
-      {noindex && <meta name="robots" content="noindex, follow" />}
+      {(robots || noindex) && <meta name="robots" content={robots || 'noindex, follow'} />}
       <link rel="canonical" href={normalizedUrl} />
       
       <meta name="theme-color" content="#065f46" />
