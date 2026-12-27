@@ -30,6 +30,7 @@ export const BlogIndex = () => {
         title={title}
         description={desc}
         url={`https://recibogratis.com.br/blog${categorySlug ? `/categoria/${categorySlug}` : ''}`}
+        robots={categorySlug ? 'noindex, follow' : undefined}
       />
 
       {/* Hero Header */}

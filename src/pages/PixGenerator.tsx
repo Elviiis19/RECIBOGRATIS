@@ -78,8 +78,8 @@ export function PixGenerator() {
   return (
     <div className="min-h-screen bg-gray-50 pb-12">
       <SEO 
-        title="Gerador de QR Code PIX Online - Grátis e Seguro"
-        description="Gere um QR Code PIX e um link de pagamento (Copia e Cola) grátis. Ideal para MEI, comércios, profissionais autônomos ou para criar plaquinhas PIX."
+        title="Gerador de QR Code PIX para Imprimir (Plaquinha) - Grátis"
+        description="Gere o QR Code PIX para imprimir e exibir no balcão: plaquinha PIX grátis para MEI, comércios e autônomos receberem no local. Para código em texto, use o Pix Copia e Cola."
         keywords="gerador qr code pix, qr code pix, pix copia e cola, plaquinha pix, gerar pix online, codigo qr para pagamento"
         
         url="https://recibogratis.com.br/gerador-qr-code-pix"

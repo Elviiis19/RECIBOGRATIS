@@ -36,7 +36,7 @@ export function GeradorPixCopiaECola() {
   return (
     <>
       <SEO 
-        title="Gerador de PIX Copia e Cola Online Grátis - Código BR Code"
+        title="Gerador de PIX Copia e Cola (Código em Texto p/ WhatsApp) - Grátis"
         description="Gere links e códigos PIX Copia e Cola instantaneamente. Facilite suas cobranças criando o código PIX para envio no WhatsApp, faturas e recibos."
         keywords="gerador pix copia e cola, codigo pix online, criar link pix, pix copia e cola, br code pix, gerar qr code pix"
         

@@ -93,6 +93,7 @@ export function DocumentHistory() {
         title="Meus Documentos Salvos | Histórico de Recibos | Recibo Grátis"
         description="Acesse e gerencie seus recibos e declarações gerados. Duplique documentos com 1 clique, compartilhe no WhatsApp ou reabra sem custos ou marcas d'água."
         url="https://recibogratis.com.br/meus-documentos"
+        robots="noindex, follow"
       />
 
       {/* Hero Header */}

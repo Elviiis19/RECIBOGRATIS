@@ -1166,7 +1166,7 @@ export const receiptModels = [
     seoDescription:
       "Gere online um recibo de prestação de serviços incluindo seu logotipo. Demonstre mais profissionalismo e credibilidade com seu cliente, totalmente grátis.",
     keywords:
-      "recibo de prestacao de servico com logo, recibo personalizado, recibo com marca, gerador de recibo com foto",
+      "recibo de prestacao de servico com logo, recibo de servico com marca, recibo de servico com logomarca",
     defaultReferenteA:
       "Pagamento referente aos serviços prestados conforme combinado.",
     icon: "Briefcase",
@@ -1196,7 +1196,7 @@ export const receiptModels = [
     seoDescription:
       "Crie online o recibo de pagamento de salário dos seus prestadores e colaboradores em formato PDF, com espaço dedicado para a sua logomarca ou selo da empresa.",
     keywords:
-      "recibo de salario com logo, recibo de pagamento salario, holerite simples, recibo para funcionario",
+      "recibo de salario com logo, holerite com logo da empresa, recibo de salario com logomarca",
     defaultReferenteA:
       "Pagamento de salário / serviços referente ao mês correspondente.",
     icon: "Wallet",
@@ -1226,7 +1226,7 @@ export const receiptModels = [
     seoDescription:
       "Gere uma ordem de serviço (OS) completa, personalizando com a logomarca da sua empresa. Faça orçamentos, diagnósticos e controle de equipamentos rápido e fácil.",
     keywords:
-      "ordem de servico com logo, os com logo, gerador de ordem de servico, assistencia tecnica",
+      "ordem de servico com logo, os com logo, ordem de servico assistencia tecnica com logomarca",
     defaultReferenteA:
       "Reparo / diagnóstico / abertura de chamado técnico. Detalhes: [preencha as condições].",
     icon: "Wrench",
@@ -1241,25 +1241,10 @@ export const receiptModels = [
     seoDescription:
       "O gerador mais seguro de nota promissória. Promessa de pagamento simplificada. Preencha online e tenha o PDF formatado com base nos critérios da lei.",
     keywords:
-      "nota promissoria com avalista, fazer nota promissoria, preencher nota promissoria online, promissoria gratis",
+      "nota promissoria com avalista, modelo nota promissoria avalista, promissoria com fiador avalista",
     defaultReferenteA:
       "Esta nota é vinculada ao negócio / bem / serviço [descreva aqui]. Caso atrase o pagamento, as condições se aplicam solidariamente ao avalista designado.",
     icon: "FileSignature",
-  },
-  {
-    id: "termo-de-prestacao-de-servico",
-    slug: "termo-de-prestacao-de-servico",
-    title: "Termo de Prestação de Serviço",
-    shortDescription:
-      "Formalize um acordo simples de execução determinando direitos e valores.",
-    seoTitle: "Termo de Prestação de Serviço Simples - Gere em PDF Online",
-    seoDescription:
-      "Quer formalizar um pequeno serviço? Gere um termo de prestação de serviços com clareza. Ferramenta online formata seu documento e exporta gratuito em instantes.",
-    keywords:
-      "termo de prestacao de servico, contrato simples de prestacao de servico, documento de garantia de servico",
-    defaultReferenteA:
-      "Execução das seguintes tarefas: [descreva a lista de serviços ou objetivos]. Validado por assinatura dupla.",
-    icon: "FileLock",
   },
   {
     id: "vale-transporte",
