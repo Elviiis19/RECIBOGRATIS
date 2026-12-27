@@ -3,6 +3,17 @@
   "trailingSlash": false,
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.recibogratis.com.br"
+        }
+      ],
+      "destination": "https://recibogratis.com.br/:path*",
+      "permanent": true
+    },
+    {
       "source": "/recibo-de-pagamento",
       "destination": "/recibo-simples",
       "permanent": true
