@@ -75,7 +75,7 @@ export function AllModels() {
     <>
       <SEO 
         title="Todos os Modelos de Recibos | Recibo Grátis" 
-        description="Confira nossa lista completa com mais de 40 modelos de recibos prontos para preencher e imprimir em PDF gratuitamente."
+        description="Confira nossa lista completa com mais de 70 modelos de recibos prontos para preencher e imprimir em PDF gratuitamente."
         url="https://recibogratis.com.br/modelos"
       />
       <section className="py-12 bg-gray-50 min-h-screen">
